@@ -45,7 +45,7 @@ export default function Navbar() {
   const isPaymentPage =
     new URLSearchParams(location.search).get('type') === 'payment'
 
-  // Verify login session
+  // Check login session without hiding account buttons
   useEffect(() => {
     let isMounted = true
 
@@ -63,15 +63,13 @@ export default function Navbar() {
 
         if (response.ok && data.success && data.user) {
           setUser(data.user)
-        } else {
+        } else if (response.status === 401) {
           setUser(null)
         }
       } catch (error) {
         console.error('Session check error:', error)
 
-        if (isMounted) {
-          setUser(null)
-        }
+        // Preserve the existing user state on temporary network errors.
       } finally {
         if (isMounted) {
           setAuthLoading(false)
@@ -79,14 +77,19 @@ export default function Navbar() {
       }
     }
 
-    setAuthLoading(true)
-    setProfileOpen(false)
+    // Do not reset authLoading on every route change.
+    // This prevents Login/Get Started from disappearing.
     checkUser()
 
     return () => {
       isMounted = false
     }
-  }, [location.pathname, location.search])
+  }, [location.pathname])
+
+  // Close dropdown when navigating to another page
+  useEffect(() => {
+    setProfileOpen(false)
+  }, [location.pathname])
 
   // Close dropdown outside click
   useEffect(() => {
@@ -159,11 +162,9 @@ export default function Navbar() {
       ref={profileRef}
       className="sticky top-0 z-50 border-b border-white/[0.06] bg-[#080914]/85 text-white shadow-[0_8px_35px_rgba(0,0,0,0.25)] backdrop-blur-2xl"
     >
-
       {/* TOP NAVBAR */}
 
       <div className="container-x">
-
         <div className="flex min-h-[72px] items-center justify-between gap-3 lg:min-h-[82px]">
 
           {/* BRAND LOGO */}
@@ -212,9 +213,7 @@ export default function Navbar() {
                   to={link.to}
                   aria-current={active ? 'page' : undefined}
                   className={() =>
-                    `group relative flex h-[82px] shrink-0 items-center text-[13px] font-medium transition-colors duration-300 xl:text-sm ${
-                      getLinkClass(link.to)
-                    }`
+                    `group relative flex h-[82px] shrink-0 items-center text-[13px] font-medium transition-colors duration-300 xl:text-sm ${getLinkClass(link.to)}`
                   }
                 >
                   {link.label}
@@ -291,9 +290,7 @@ export default function Navbar() {
                   <div className="absolute right-0 top-full z-[100] mt-3 w-64 overflow-hidden rounded-2xl border border-white/10 bg-[#111326]/95 shadow-[0_20px_60px_rgba(0,0,0,0.55)] backdrop-blur-2xl animate-fade-up">
 
                     <div className="border-b border-white/10 bg-gradient-to-br from-violet-500/10 to-sky-500/5 px-4 py-5">
-
                       <div className="flex items-center gap-3">
-
                         <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-sky-500 text-base font-bold">
                           {initials}
                         </div>
@@ -307,17 +304,14 @@ export default function Navbar() {
                             {user.email}
                           </p>
                         </div>
-
                       </div>
 
                       <span className="mt-3 inline-flex rounded-full border border-violet-400/20 bg-violet-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-violet-300">
                         {user.role}
                       </span>
-
                     </div>
 
                     <div className="space-y-1 p-2">
-
                       <NavLink
                         to="/profile"
                         onClick={() => setProfileOpen(false)}
@@ -360,21 +354,18 @@ export default function Navbar() {
                         <LogOut size={18} />
                         {loggingOut ? 'Logging out...' : 'Logout'}
                       </button>
-
                     </div>
                   </div>
                 )}
               </>
             )}
 
-            {/* AUTH LOADING */}
+            {/* INITIAL AUTH LOADING */}
 
             {authLoading && (
               <div className="h-10 w-10 animate-pulse rounded-full border border-white/10 bg-white/10" />
             )}
-
           </div>
-
         </div>
       </div>
 
@@ -385,7 +376,6 @@ export default function Navbar() {
         className="border-t border-white/[0.06] bg-white/[0.015] lg:hidden"
       >
         <div className="scrollbar-hide flex h-12 items-center gap-6 overflow-x-auto px-5 sm:gap-8">
-
           {links.map((link) => {
             const active =
               isActive(link.to) &&
@@ -397,9 +387,7 @@ export default function Navbar() {
                 to={link.to}
                 aria-current={active ? 'page' : undefined}
                 className={() =>
-                  `relative flex h-full shrink-0 items-center text-xs font-medium transition-colors duration-300 sm:text-sm ${
-                    getLinkClass(link.to)
-                  }`
+                  `relative flex h-full shrink-0 items-center text-xs font-medium transition-colors duration-300 sm:text-sm ${getLinkClass(link.to)}`
                 }
               >
                 {link.to === '/' ? (
@@ -418,10 +406,8 @@ export default function Navbar() {
               </NavLink>
             )
           })}
-
         </div>
       </nav>
-
     </header>
   )
 }
