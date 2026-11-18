@@ -1,6 +1,30 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  GraduationCap,
+  Users,
+  BookOpen,
+  UserCheck,
+  UserX,
+  RefreshCw,
+  Search,
+  Filter,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  X,
+  CalendarDays,
+  CreditCard,
+  Hash,
+  Mail,
+  IndianRupee,
+  ShoppingBag,
+  ShieldCheck,
+  ArrowUpRight,
+} from "lucide-react";
+
+import "../styles/admin-enrollments.css";
 
 const money = (paise) =>
   `₹${(Number(paise || 0) / 100).toLocaleString("en-IN", {
@@ -9,7 +33,9 @@ const money = (paise) =>
 
 const dateFormat = (value) => {
   if (!value) return "—";
+
   const date = new Date(String(value).replace(" ", "T"));
+
   return Number.isNaN(date.getTime())
     ? value
     : date.toLocaleString("en-IN", {
@@ -17,6 +43,47 @@ const dateFormat = (value) => {
         timeStyle: "short",
       });
 };
+
+const accountConfig = {
+  active: {
+    label: "Active",
+    className: "ae-status-active",
+    icon: UserCheck,
+  },
+  inactive: {
+    label: "Inactive",
+    className: "ae-status-inactive",
+    icon: UserX,
+  },
+};
+
+function AccountBadge({ status }) {
+  const config = accountConfig[status] || {
+    label: status || "Unknown",
+    className: "ae-status-default",
+    icon: ShieldCheck,
+  };
+
+  const Icon = config.icon;
+
+  return (
+    <span className={`ae-status ${config.className}`}>
+      <Icon size={13} />
+      {config.label}
+    </span>
+  );
+}
+
+function PaymentBadge({ status }) {
+  const paid = status === "paid";
+
+  return (
+    <span className={`ae-payment ${paid ? "ae-payment-paid" : "ae-payment-other"}`}>
+      <span className="ae-payment-dot"></span>
+      {status || "Unknown"}
+    </span>
+  );
+}
 
 export default function AdminEnrollments() {
   const [enrollments, setEnrollments] = useState([]);
@@ -37,6 +104,7 @@ export default function AdminEnrollments() {
 
       const response = await fetch("/api/admin/enrollments.php", {
         credentials: "include",
+        cache: "no-store",
       });
 
       const data = await response.json();
@@ -56,6 +124,20 @@ export default function AdminEnrollments() {
 
   useEffect(() => {
     loadEnrollments();
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setSelected(null);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   const filteredEnrollments = useMemo(() => {
@@ -89,7 +171,9 @@ export default function AdminEnrollments() {
     1,
     Math.ceil(filteredEnrollments.length / perPage)
   );
+
   const currentPage = Math.min(page, totalPages);
+
   const visibleEnrollments = filteredEnrollments.slice(
     (currentPage - 1) * perPage,
     currentPage * perPage
@@ -99,272 +183,491 @@ export default function AdminEnrollments() {
     setPage(1);
   }, [search, accountFilter]);
 
+  const activeAccountEnrollments = enrollments.filter(
+    (item) => item.account_status === "active"
+  ).length;
+
+  const inactiveAccountEnrollments = enrollments.filter(
+    (item) => item.account_status === "inactive"
+  ).length;
+
   const cards = [
     {
       title: "Total Enrollments",
       value: summary.total_enrollments ?? enrollments.length,
-      icon: "🎓",
+      description: "All course enrollments",
+      icon: GraduationCap,
+      className: "ae-icon-purple",
     },
     {
       title: "Enrolled Students",
       value: summary.enrolled_students ?? 0,
-      icon: "👨‍🎓",
+      description: "Students with enrollments",
+      icon: Users,
+      className: "ae-icon-blue",
     },
     {
       title: "Enrolled Courses",
       value: summary.enrolled_courses ?? 0,
-      icon: "📚",
+      description: "Courses with enrollments",
+      icon: BookOpen,
+      className: "ae-icon-pink",
+    },
+    {
+      title: "Active Account Enrollments",
+      value: activeAccountEnrollments,
+      description: "Enrollment records with active accounts",
+      icon: UserCheck,
+      className: "ae-icon-green",
+    },
+    {
+      title: "Inactive Account Enrollments",
+      value: inactiveAccountEnrollments,
+      description: "Enrollment records with inactive accounts",
+      icon: UserX,
+      className: "ae-icon-orange",
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#09090f] text-white px-4 py-10 md:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+    <div className="ae-page">
+      <div className="ae-container">
+
+        {/* HEADER */}
+
+        <header className="ae-header">
           <div>
-            <p className="text-purple-400 text-sm font-semibold">
+            <div className="ae-eyebrow">
+              <span className="ae-eyebrow-dot"></span>
               NGAnimationCR Academy
-            </p>
-            <h1 className="text-3xl font-bold mt-2">
-              Enrollments Management
-            </h1>
-            <p className="text-gray-400 mt-2">
-              View students enrolled in your courses
+            </div>
+
+            <h1>Enrollments Management</h1>
+
+            <p>
+              Monitor student enrollments and manage course access information.
             </p>
           </div>
 
-          <div className="flex gap-3">
+          <div className="ae-header-actions">
             <button
+              type="button"
+              className="ae-refresh-btn"
               onClick={loadEnrollments}
               disabled={loading}
-              className="px-4 py-3 rounded-xl border border-white/10 hover:border-purple-500 disabled:opacity-50"
             >
-              ↻ Refresh
+              <RefreshCw
+                size={16}
+                className={loading ? "ae-spin" : ""}
+              />
+              Refresh
             </button>
-            <Link
-              to="/admin"
-              className="px-4 py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-center"
-            >
+
+            <Link to="/admin" className="ae-dashboard-btn">
               Dashboard
+              <ArrowUpRight size={16} />
             </Link>
           </div>
-        </div>
+        </header>
+
+        {/* ERROR */}
 
         {error && (
-          <div className="bg-red-500/10 border border-red-500/30 text-red-300 rounded-xl p-4 mb-6">
-            {error}
+          <div className="ae-error">
+            <X size={18} />
+            <span>{error}</span>
+
+            <button type="button" onClick={loadEnrollments}>
+              Try Again
+            </button>
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
-          {cards.map((card) => (
-            <div
-              key={card.title}
-              className="bg-[#171722] border border-white/10 rounded-2xl p-6"
-            >
-              <div className="flex items-center justify-between">
-                <p className="text-gray-400">{card.title}</p>
-                <span className="text-3xl">{card.icon}</span>
+        {/* STATISTICS */}
+
+        <section className="ae-stats-grid">
+          {cards.map((card) => {
+            const Icon = card.icon;
+
+            return (
+              <div className="ae-stat-card" key={card.title}>
+                <div className={`ae-stat-icon ${card.className}`}>
+                  <Icon size={21} />
+                </div>
+
+                <p className="ae-stat-title">{card.title}</p>
+
+                <h2>{card.value}</h2>
+
+                <span className="ae-stat-description">
+                  {card.description}
+                </span>
               </div>
-              <h2 className="text-3xl font-bold mt-5">{card.value}</h2>
+            );
+          })}
+        </section>
+
+        {/* MAIN SECTION */}
+
+        <section className="ae-main-card">
+
+          <div className="ae-section-heading">
+            <div>
+              <div className="ae-section-title">
+                <GraduationCap size={21} />
+                <h2>All Enrollments</h2>
+              </div>
+
+              <p>
+                View student details, course access and payment information.
+              </p>
             </div>
-          ))}
-        </div>
 
-        <div className="bg-[#171722] border border-white/10 rounded-2xl p-4 md:p-5 mb-6">
-          <div className="flex flex-col md:flex-row gap-3">
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search student, email, course, enrollment or order ID..."
-              className="flex-1 bg-[#0b0b12] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-purple-500"
-            />
-
-            <select
-              value={accountFilter}
-              onChange={(e) => setAccountFilter(e.target.value)}
-              className="bg-[#0b0b12] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-purple-500"
-            >
-              <option value="all">All Accounts</option>
-              <option value="active">Active Students</option>
-              <option value="inactive">Inactive Students</option>
-            </select>
+            <div className="ae-count">
+              {filteredEnrollments.length} Records
+            </div>
           </div>
-        </div>
 
-        <div className="bg-[#171722] border border-white/10 rounded-2xl overflow-hidden">
-          {loading ? (
-            <div className="p-12 text-center text-gray-400">
-              Loading enrollments...
-            </div>
-          ) : visibleEnrollments.length === 0 ? (
-            <div className="p-12 text-center text-gray-400">
-              No enrollments found.
-            </div>
-          ) : (
-            <>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[950px] text-sm">
-                  <thead className="bg-white/5 text-gray-400">
-                    <tr>
-                      {[
-                        "Enrollment",
-                        "Student",
-                        "Course",
-                        "Order",
-                        "Payment",
-                        "Enrolled On",
-                        "Action",
-                      ].map((heading) => (
-                        <th key={heading} className="text-left p-4 font-medium">
-                          {heading}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
+          {/* SEARCH AND FILTER */}
 
-                  <tbody>
-                    {visibleEnrollments.map((item) => (
-                      <tr
-                        key={item.id}
-                        className="border-t border-white/5 hover:bg-white/[0.02]"
-                      >
-                        <td className="p-4 font-semibold">#{item.id}</td>
-                        <td className="p-4">
-                          <p className="font-medium">
-                            {item.student_name || "Unknown"}
-                          </p>
-                          <p className="text-gray-500 text-xs mt-1">
-                            {item.student_email || "—"}
-                          </p>
-                        </td>
-                        <td className="p-4">
-                          {item.course_title || "Course unavailable"}
-                        </td>
-                        <td className="p-4">#{item.order_id}</td>
-                        <td className="p-4">
-                          <div className="font-medium">
-                            {money(item.amount_paise)}
-                          </div>
-                          <span
-                            className={`text-xs capitalize ${
-                              item.order_status === "paid"
-                                ? "text-green-400"
-                                : "text-yellow-400"
-                            }`}
-                          >
-                            {item.order_status || "Unknown"}
-                          </span>
-                        </td>
-                        <td className="p-4 text-gray-400">
-                          {dateFormat(item.enrolled_at)}
-                        </td>
-                        <td className="p-4">
-                          <button
-                            onClick={() => setSelected(item)}
-                            className="text-purple-400 hover:text-purple-300 font-medium"
-                          >
-                            Details
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+          <div className="ae-toolbar">
+            <div className="ae-search-box">
+              <Search size={19} />
+
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search student, email, course or order ID..."
+              />
+
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                >
+                  <X size={17} />
+                </button>
+              )}
+            </div>
+
+            <div className="ae-filter-box">
+              <Filter size={17} />
+
+              <select
+                value={accountFilter}
+                onChange={(e) => setAccountFilter(e.target.value)}
+                aria-label="Filter student account"
+              >
+                <option value="all">All Accounts</option>
+                <option value="active">Active Students</option>
+                <option value="inactive">Inactive Students</option>
+              </select>
+            </div>
+          </div>
+
+          {/* TABLE */}
+
+          <div className="ae-table-wrapper">
+            {loading ? (
+              <div className="ae-loading">
+                <div className="ae-loader"></div>
+                <p>Loading enrollments...</p>
               </div>
+            ) : visibleEnrollments.length === 0 ? (
+              <div className="ae-empty">
+                <div className="ae-empty-icon">
+                  <GraduationCap size={31} />
+                </div>
 
-              <div className="flex flex-col sm:flex-row justify-between items-center gap-3 p-4 border-t border-white/10">
-                <p className="text-gray-400 text-sm">
-                  Showing{" "}
-                  {filteredEnrollments.length
-                    ? (currentPage - 1) * perPage + 1
-                    : 0}
-                  {" "}to{" "}
+                <h3>No Enrollments Found</h3>
+
+                <p>
+                  {search || accountFilter !== "all"
+                    ? "Try changing your search or account filter."
+                    : "Student enrollments will appear here."}
+                </p>
+
+                {(search || accountFilter !== "all") && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearch("");
+                      setAccountFilter("all");
+                    }}
+                  >
+                    Clear Filters
+                  </button>
+                )}
+              </div>
+            ) : (
+              <table className="ae-table">
+                <thead>
+                  <tr>
+                    <th>Enrollment</th>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th>Order</th>
+                    <th>Payment</th>
+                    <th>Account</th>
+                    <th>Enrolled On</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {visibleEnrollments.map((item) => (
+                    <tr key={item.id}>
+                      <td>
+                        <span className="ae-enrollment-id">
+                          #{item.id}
+                        </span>
+                      </td>
+
+                      <td>
+                        <div className="ae-student-cell">
+                          <div className="ae-avatar">
+                            {(item.student_name || "U")
+                              .charAt(0)
+                              .toUpperCase()}
+                          </div>
+
+                          <div className="ae-student-info">
+                            <strong>
+                              {item.student_name || "Unknown"}
+                            </strong>
+
+                            <span>
+                              {item.student_email || "—"}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td>
+                        <div className="ae-course-cell">
+                          <BookOpen size={16} />
+                          <span>
+                            {item.course_title || "Course unavailable"}
+                          </span>
+                        </div>
+                      </td>
+
+                      <td>
+                        <span className="ae-order-number">
+                          #{item.order_id || "—"}
+                        </span>
+                      </td>
+
+                      <td>
+                        <div className="ae-payment-cell">
+                          <strong>{money(item.amount_paise)}</strong>
+                          <PaymentBadge status={item.order_status} />
+                        </div>
+                      </td>
+
+                      <td>
+                        <AccountBadge status={item.account_status} />
+                      </td>
+
+                      <td>
+                        <span className="ae-date">
+                          {dateFormat(item.enrolled_at)}
+                        </span>
+                      </td>
+
+                      <td>
+                        <button
+                          type="button"
+                          className="ae-details-btn"
+                          onClick={() => setSelected(item)}
+                        >
+                          <Eye size={15} />
+                          Details
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+
+          {/* PAGINATION */}
+
+          {!loading && filteredEnrollments.length > 0 && (
+            <div className="ae-pagination">
+              <p>
+                Showing{" "}
+                <strong>
+                  {(currentPage - 1) * perPage + 1}
+                </strong>
+                {" "}to{" "}
+                <strong>
                   {Math.min(
                     currentPage * perPage,
                     filteredEnrollments.length
                   )}
-                  {" "}of {filteredEnrollments.length} enrollments
-                </p>
+                </strong>
+                {" "}of{" "}
+                <strong>{filteredEnrollments.length}</strong> enrollments
+              </p>
 
-                <div className="flex gap-2">
-                  <button
-                    disabled={currentPage === 1}
-                    onClick={() => setPage((p) => p - 1)}
-                    className="px-4 py-2 rounded-lg bg-white/5 disabled:opacity-30"
-                  >
-                    Previous
-                  </button>
-                  <span className="px-3 py-2 text-gray-300">
-                    {currentPage} / {totalPages}
-                  </span>
-                  <button
-                    disabled={currentPage === totalPages}
-                    onClick={() => setPage((p) => p + 1)}
-                    className="px-4 py-2 rounded-lg bg-white/5 disabled:opacity-30"
-                  >
-                    Next
-                  </button>
-                </div>
+              <div className="ae-pagination-controls">
+                <button
+                  type="button"
+                  disabled={currentPage === 1}
+                  onClick={() => setPage((p) => p - 1)}
+                >
+                  <ChevronLeft size={17} />
+                  Previous
+                </button>
+
+                <span>
+                  {currentPage} / {totalPages}
+                </span>
+
+                <button
+                  type="button"
+                  disabled={currentPage === totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  Next
+                  <ChevronRight size={17} />
+                </button>
               </div>
-            </>
+            </div>
           )}
-        </div>
+        </section>
       </div>
+
+      {/* ENROLLMENT DETAILS MODAL */}
 
       {selected && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+          className="ae-modal-overlay"
           onClick={() => setSelected(null)}
         >
           <div
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#171722] border border-white/10 rounded-2xl p-6"
+            className="ae-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ae-modal-title"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex justify-between items-center mb-6">
+            <div className="ae-modal-header">
               <div>
-                <p className="text-purple-400 text-sm">Enrollment Details</p>
-                <h2 className="text-2xl font-bold mt-1">
+                <span className="ae-modal-eyebrow">
+                  ENROLLMENT INFORMATION
+                </span>
+
+                <h2 id="ae-modal-title">
                   Enrollment #{selected.id}
                 </h2>
               </div>
+
               <button
+                type="button"
+                className="ae-modal-close"
                 onClick={() => setSelected(null)}
-                className="text-gray-400 hover:text-white text-2xl"
-                aria-label="Close"
+                aria-label="Close details"
               >
-                ×
+                <X size={20} />
               </button>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-4">
-              {[
-                ["Student", selected.student_name],
-                ["Student Email", selected.student_email],
-                ["Student Account", selected.account_status],
-                ["Course", selected.course_title],
-                ["Course Slug", selected.course_slug],
-                ["Enrollment ID", selected.id],
-                ["Student ID", selected.user_id],
-                ["Course ID", selected.course_id],
-                ["Order ID", selected.order_id],
-                ["Payment Status", selected.order_status],
-                ["Paid Amount", money(selected.amount_paise)],
-                ["Enrolled On", dateFormat(selected.enrolled_at)],
-                ["Order Created", dateFormat(selected.order_created_at)],
-                ["Razorpay Order ID", selected.razorpay_order_id],
-                ["Razorpay Payment ID", selected.razorpay_payment_id],
-              ].map(([label, value]) => (
-                <div key={label} className="bg-[#0b0b12] rounded-xl p-4 min-w-0">
-                  <p className="text-xs text-gray-500 mb-2">{label}</p>
-                  <p className="text-sm break-all">{value || "—"}</p>
-                </div>
-              ))}
+            <div className="ae-modal-summary">
+              <div>
+                <span>Course Payment</span>
+                <h3>{money(selected.amount_paise)}</h3>
+              </div>
+
+              <div className="ae-modal-badges">
+                <PaymentBadge status={selected.order_status} />
+                <AccountBadge status={selected.account_status} />
+              </div>
+            </div>
+
+            <div className="ae-detail-section">
+              <h3>
+                <Users size={16} />
+                Student Information
+              </h3>
+
+              <div className="ae-detail-grid">
+                {[
+                  ["Student Name", selected.student_name, UserCheck],
+                  ["Student Email", selected.student_email, Mail],
+                  ["Student Account", selected.account_status, ShieldCheck],
+                  ["Student ID", selected.user_id, Hash],
+                ].map(([label, value, Icon]) => (
+                  <div className="ae-detail-item" key={label}>
+                    <div className="ae-detail-label">
+                      <Icon size={15} />
+                      {label}
+                    </div>
+                    <p>{value || "—"}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="ae-detail-section">
+              <h3>
+                <BookOpen size={16} />
+                Course Information
+              </h3>
+
+              <div className="ae-detail-grid">
+                {[
+                  ["Course Title", selected.course_title],
+                  ["Course Slug", selected.course_slug],
+                  ["Course ID", selected.course_id],
+                  ["Enrollment ID", selected.id],
+                  ["Enrolled On", dateFormat(selected.enrolled_at)],
+                ].map(([label, value]) => (
+                  <div className="ae-detail-item" key={label}>
+                    <div className="ae-detail-label">
+                      <BookOpen size={15} />
+                      {label}
+                    </div>
+                    <p>{value || "—"}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="ae-detail-section">
+              <h3>
+                <CreditCard size={16} />
+                Payment Information
+              </h3>
+
+              <div className="ae-detail-grid">
+                {[
+                  ["Order ID", selected.order_id, ShoppingBag],
+                  ["Payment Status", selected.order_status, ShieldCheck],
+                  ["Paid Amount", money(selected.amount_paise), IndianRupee],
+                  ["Order Created", dateFormat(selected.order_created_at), CalendarDays],
+                  ["Razorpay Order ID", selected.razorpay_order_id, Hash],
+                  ["Razorpay Payment ID", selected.razorpay_payment_id, CreditCard],
+                ].map(([label, value, Icon]) => (
+                  <div className="ae-detail-item" key={label}>
+                    <div className="ae-detail-label">
+                      <Icon size={15} />
+                      {label}
+                    </div>
+                    <p>{value || "—"}</p>
+                  </div>
+                ))}
+              </div>
             </div>
 
             <button
+              type="button"
+              className="ae-modal-done"
               onClick={() => setSelected(null)}
-              className="mt-6 w-full rounded-xl bg-purple-600 hover:bg-purple-700 py-3"
             >
               Close Details
             </button>

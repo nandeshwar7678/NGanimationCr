@@ -1,0 +1,452 @@
+
+/* =========================================
+   NGAnimationCR Academy - Course Checkout
+========================================= */
+
+.cd-checkout-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(5, 7, 20, 0.78);
+  backdrop-filter: blur(9px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
+}
+
+.cd-checkout-modal {
+  width: 100%;
+  max-width: 490px;
+  background: #101426;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  padding: 27px;
+  position: relative;
+  box-shadow: 0 25px 90px rgba(0, 0, 0, 0.5);
+  animation: checkoutAppear 0.25s ease;
+}
+
+@keyframes checkoutAppear {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cd-checkout-close {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.cd-checkout-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.cd-checkout-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 35px 8px 0;
+}
+
+.cd-checkout-heading-icon {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: rgba(120, 101, 245, 0.18);
+  color: #a99bff;
+}
+
+.cd-checkout-modal h2 {
+  margin: 0;
+  font-size: 23px;
+}
+
+.cd-checkout-subtitle {
+  color: #aab0c3;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 8px 0 20px;
+}
+
+.cd-checkout-course {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 13px;
+  padding: 14px;
+  margin-bottom: 20px;
+}
+
+.cd-checkout-course small {
+  display: block;
+  color: #aab0c3;
+  margin-bottom: 4px;
+}
+
+.cd-checkout-course strong {
+  font-size: 15px;
+}
+
+.cd-checkout-price {
+  color: #b7aaff;
+  font-size: 19px;
+  white-space: nowrap;
+}
+
+.cd-checkout-field {
+  margin-bottom: 14px;
+}
+
+.cd-checkout-field label {
+  display: block;
+  font-size: 13px;
+  color: #dce0ee;
+  margin-bottom: 7px;
+}
+
+.cd-checkout-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #191f34;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 11px;
+  padding: 0 13px;
+  color: #9f9abf;
+  transition: 0.2s;
+}
+
+.cd-checkout-input-wrap:focus-within {
+  border-color: #8876ff;
+  box-shadow: 0 0 0 3px rgba(120, 101, 245, 0.13);
+}
+
+.cd-checkout-input-wrap input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #fff;
+  padding: 13px 0;
+  font-size: 14px;
+}
+
+.cd-checkout-input-wrap input::placeholder {
+  color: #7e849a;
+}
+
+.cd-checkout-error {
+  color: #ff9b9b;
+  background: rgba(255, 70, 70, 0.09);
+  border: 1px solid rgba(255, 100, 100, 0.2);
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+.cd-checkout-submit {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #7865f5, #5944d6);
+  color: white;
+  padding: 15px;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  margin-top: 17px;
+  transition: 0.2s;
+}
+
+.cd-checkout-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(120, 101, 245, 0.3);
+}
+
+.cd-checkout-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cd-checkout-safe {
+  color: #9da5ba;
+  font-size: 12px;
+  text-align: center;
+  margin: 14px 0 0;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 480px) {
+  .cd-checkout-overlay {
+    padding: 12px;
+    align-items: center;
+  }
+
+  .cd-checkout-modal {
+    padding: 21px 17px;
+    border-radius: 18px;
+  }
+
+  .cd-checkout-modal h2 {
+    font-size: 20px;
+  }
+
+  .cd-checkout-subtitle {
+    font-size: 13px;
+  }
+
+  .cd-checkout-course {
+    padding: 12px;
+  }
+
+  .cd-checkout-price {
+    font-size: 17px;
+  }
+}
+
+/* =========================================
+   COUPON SECTION
+========================================= */
+
+.cd-coupon-section {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid rgba(120, 101, 245, 0.2);
+  border-radius: 14px;
+  background: rgba(120, 101, 245, 0.045);
+}
+
+.cd-coupon-section > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 11px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary, #fff);
+}
+
+.cd-coupon-input-row {
+  display: flex;
+  gap: 9px;
+}
+
+.cd-coupon-input-row input {
+  flex: 1;
+  min-width: 0;
+  height: 43px;
+  padding: 0 12px;
+  border: 1px solid rgba(120, 101, 245, 0.25);
+  border-radius: 9px;
+  outline: none;
+  background: rgba(255, 255, 255, 0.045);
+  color: inherit;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.cd-coupon-input-row input:focus {
+  border-color: #7865f5;
+}
+
+.cd-coupon-apply,
+.cd-coupon-remove {
+  min-width: 78px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: #7865f5;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cd-coupon-remove {
+  background: #dc4545;
+}
+
+.cd-coupon-apply:disabled,
+.cd-coupon-remove:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cd-coupon-success,
+.cd-coupon-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cd-coupon-success {
+  color: #22b879;
+}
+
+.cd-coupon-error {
+  color: #ef6262;
+}
+
+/* =========================================
+   PRICE BREAKDOWN
+========================================= */
+
+.cd-coupon-breakdown {
+  margin: 15px 0 18px;
+  padding: 15px;
+  border: 1px solid rgba(120, 101, 245, 0.2);
+  border-radius: 12px;
+  background: rgba(120, 101, 245, 0.045);
+}
+
+.cd-coupon-breakdown > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 11px;
+  font-size: 13px;
+}
+
+.cd-coupon-breakdown > div:last-of-type {
+  margin-bottom: 0;
+}
+
+.cd-coupon-breakdown span {
+  color: var(--text-secondary, #aaa);
+}
+
+.cd-coupon-breakdown strong {
+  color: var(--text-primary, #fff);
+  text-align: right;
+}
+
+.cd-coupon-breakdown .cd-coupon-discount {
+  color: #22b879;
+}
+
+.cd-coupon-breakdown .cd-coupon-total {
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid rgba(120, 101, 245, 0.2);
+  font-size: 15px;
+}
+
+.cd-coupon-breakdown .cd-coupon-total strong {
+  color: #22b879;
+  font-size: 19px;
+}
+
+.cd-coupon-savings {
+  margin: 12px 0 0;
+  color: #22b879;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .cd-coupon-section {
+    padding: 12px;
+  }
+
+  .cd-coupon-input-row {
+    gap: 6px;
+  }
+
+  .cd-coupon-apply,
+  .cd-coupon-remove {
+    min-width: 68px;
+    padding: 0 10px;
+  }
+}
+.cd-logged-in-checkout {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.cd-logged-in-user {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px;
+  margin-bottom: 18px;
+  border: 1px solid rgba(120, 101, 245, 0.25);
+  border-radius: 14px;
+  background: rgba(120, 101, 245, 0.06);
+}
+
+.cd-logged-in-avatar {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(120, 101, 245, 0.15);
+  color: #7865f5;
+}
+
+.cd-logged-in-user > div:nth-child(2) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cd-logged-in-user strong {
+  font-size: 14px;
+  color: inherit;
+}
+
+.cd-logged-in-user span {
+  font-size: 12px;
+  opacity: 0.72;
+  overflow-wrap: anywhere;
+}
+
+.cd-logged-in-check {
+  flex-shrink: 0;
+  color: #22a06b;
+}

@@ -45,6 +45,7 @@ try {
             slug,
             description,
             price_paise,
+            original_price_paise,
             thumbnail_url,
             level,
             duration
@@ -54,14 +55,45 @@ try {
     ";
 
     $stmt = $pdo->query($sql);
-    $courses = $stmt->fetchAll();
+    $courses = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     foreach ($courses as &$course) {
-        $course["id"] = (int) $course["id"];
-        $course["price_paise"] = (int) $course["price_paise"];
 
-        // Convert paise to rupees for frontend display.
+        $course["id"] = (int) $course["id"];
+
+        // Selling price
+        $course["price_paise"] = (int) $course["price_paise"];
         $course["price"] = $course["price_paise"] / 100;
+
+        // Original price
+        $course["original_price_paise"] =
+            (int) ($course["original_price_paise"] ?? 0);
+
+        $course["original_price"] =
+            $course["original_price_paise"] / 100;
+
+        // Discount calculation
+        if (
+            $course["original_price_paise"] > 0 &&
+            $course["original_price_paise"] > $course["price_paise"]
+        ) {
+            $discount = (
+                ($course["original_price_paise"] - $course["price_paise"])
+                / $course["original_price_paise"]
+            ) * 100;
+
+            $course["discount_percent"] = (int) round($discount);
+
+            $course["savings_paise"] =
+                $course["original_price_paise"] - $course["price_paise"];
+
+            $course["savings"] = $course["savings_paise"] / 100;
+
+        } else {
+            $course["discount_percent"] = 0;
+            $course["savings_paise"] = 0;
+            $course["savings"] = 0;
+        }
     }
 
     unset($course);
@@ -72,6 +104,7 @@ try {
     ]);
 
 } catch (PDOException $e) {
+
     error_log("Courses API error: " . $e->getMessage());
 
     http_response_code(500);

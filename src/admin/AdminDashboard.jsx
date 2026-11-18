@@ -1,6 +1,26 @@
 
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import {
+  LayoutDashboard,
+  Users,
+  BookOpen,
+  GraduationCap,
+  CreditCard,
+  Video,
+  IndianRupee,
+  ArrowUpRight,
+  ExternalLink,
+  ShieldCheck,
+  Sparkles,
+  RefreshCw,
+  Menu,
+  X,
+  ChevronRight,
+  Activity,
+  LockKeyhole,
+} from "lucide-react";
+import "../styles/admin-dashboard.css";
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
@@ -9,6 +29,7 @@ export default function AdminDashboard() {
   const [admin, setAdmin] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -18,7 +39,6 @@ export default function AdminDashboard() {
         setLoading(true);
         setError("");
 
-        // First verify admin session
         const adminResponse = await fetch(
           "/api/admin/admin-check.php",
           {
@@ -48,7 +68,6 @@ export default function AdminDashboard() {
           setAdmin(verifiedUser);
         }
 
-        // Load statistics only after admin verification
         const response = await fetch(
           "/api/admin/dashboard-stats.php",
           {
@@ -69,7 +88,6 @@ export default function AdminDashboard() {
         if (!cancelled) {
           setStats(data.stats || {});
         }
-
       } catch (err) {
         if (!cancelled) {
           setError(err.message || "Unable to load Admin Dashboard.");
@@ -88,42 +106,96 @@ export default function AdminDashboard() {
     };
   }, []);
 
-  const cards = [
+  const statCards = [
     {
       title: "Total Students",
       value: stats?.total_students ?? 0,
-      icon: "👨‍🎓",
+      icon: Users,
+      color: "purple",
+      description: "Registered learners",
     },
     {
       title: "Total Courses",
       value: stats?.total_courses ?? 0,
-      icon: "📚",
+      icon: BookOpen,
+      color: "blue",
+      description: "Available courses",
     },
     {
       title: "Enrollments",
       value: stats?.total_enrollments ?? 0,
-      icon: "🎓",
+      icon: GraduationCap,
+      color: "green",
+      description: "Course enrollments",
     },
     {
       title: "Paid Orders",
       value: stats?.paid_orders ?? 0,
-      icon: "💳",
+      icon: CreditCard,
+      color: "orange",
+      description: "Successful payments",
     },
     {
       title: "Total Revenue",
       value: `₹${Number(
         stats?.total_revenue ?? 0
       ).toLocaleString("en-IN")}`,
-      icon: "💰",
+      icon: IndianRupee,
+      color: "pink",
+      description: "Total collected revenue",
+    },
+  ];
+
+  const managementItems = [
+    {
+      title: "Courses",
+      description: "Create, edit and manage your courses.",
+      icon: BookOpen,
+      color: "purple",
+      path: "/admin/courses",
+      tag: "Content",
+    },
+    {
+      title: "Lessons & Videos",
+      description: "Manage lessons and secure video links.",
+      icon: Video,
+      color: "blue",
+      path: "/admin/lessons",
+      tag: "Content",
+    },
+    {
+      title: "Students",
+      description: "View and manage registered students.",
+      icon: Users,
+      color: "green",
+      path: "/admin/students",
+      tag: "Users",
+    },
+    {
+      title: "Orders",
+      description: "Track payments and transaction details.",
+      icon: CreditCard,
+      color: "orange",
+      path: "/admin/orders",
+      tag: "Finance",
+    },
+    {
+      title: "Enrollments",
+      description: "View students enrolled in your courses.",
+      icon: GraduationCap,
+      color: "pink",
+      path: "/admin/enrollments",
+      tag: "Learning",
     },
   ];
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#09090f] text-white">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-purple-500/20 border-t-purple-500" />
-          <p>Verifying admin and loading dashboard...</p>
+      <div className="admin-state-page">
+        <div className="admin-loading-card">
+          <div className="admin-spinner" />
+          <h2>Preparing Dashboard</h2>
+          <p>Verifying admin access and loading statistics...</p>
         </div>
       </div>
     );
@@ -131,170 +203,289 @@ export default function AdminDashboard() {
 
   if (error) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[#09090f] px-5 text-center text-white">
-        <div className="text-5xl">🔒</div>
+      <div className="admin-state-page">
+        <div className="admin-access-card">
+          <div className="admin-access-icon">
+            <LockKeyhole size={32} />
+          </div>
 
-        <h1 className="text-2xl font-bold">
-          Dashboard Access
-        </h1>
+          <span className="admin-access-label">SECURITY CHECK</span>
+          <h1>Dashboard Access</h1>
+          <p>{error}</p>
 
-        <p className="max-w-lg text-red-400">
-          {error}
-        </p>
+          <div className="admin-access-actions">
+            <button
+              onClick={() => window.location.reload()}
+              className="admin-retry-btn"
+            >
+              <RefreshCw size={17} />
+              Try Again
+            </button>
 
-        <div className="flex flex-wrap justify-center gap-3">
-          <button
-            onClick={() => window.location.reload()}
-            className="rounded-lg bg-purple-600 px-5 py-3 font-semibold hover:bg-purple-700"
-          >
-            Try Again
-          </button>
+            <button
+              onClick={() => navigate("/login")}
+              className="admin-access-secondary"
+            >
+              Go to Login
+            </button>
 
-          <button
-            onClick={() => navigate("/login")}
-            className="rounded-lg border border-white/20 px-5 py-3 font-semibold hover:bg-white/10"
-          >
-            Go to Login
-          </button>
-
-          <button
-            onClick={() => navigate("/")}
-            className="rounded-lg border border-white/20 px-5 py-3 font-semibold hover:bg-white/10"
-          >
-            Home
-          </button>
+            <button
+              onClick={() => navigate("/")}
+              className="admin-access-secondary"
+            >
+              Home
+            </button>
+          </div>
         </div>
       </div>
     );
   }
 
+  const firstName = admin?.name?.split(" ")[0] || "Admin";
+
   return (
-    <div className="min-h-screen bg-[#09090f] px-4 py-10 text-white md:px-8">
-      <div className="mx-auto max-w-7xl">
+    <div className="admin-dashboard">
+      {sidebarOpen && (
+        <button
+          className="admin-mobile-overlay"
+          onClick={() => setSidebarOpen(false)}
+          aria-label="Close sidebar"
+        />
+      )}
 
-        {/* Dashboard Header */}
-        <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="text-sm font-semibold text-purple-400">
-              NGAnimationCR Academy
-            </p>
-
-            <h1 className="mt-2 text-3xl font-bold md:text-4xl">
-              Admin Dashboard
-            </h1>
-
-            <p className="mt-2 text-gray-400">
-              Welcome, {admin?.name || "Admin"}
-            </p>
+      <aside className={`admin-sidebar ${sidebarOpen ? "admin-sidebar-open" : ""}`}>
+        <div className="admin-sidebar-brand">
+          <div className="admin-brand-logo">
+            <GraduationCap size={24} />
           </div>
 
-          <Link
-            to="/courses"
-            className="rounded-xl bg-purple-600 px-5 py-3 text-center transition hover:bg-purple-700"
+          <div>
+            <h2>NGAnimationCR</h2>
+            <span>ACADEMY ADMIN</span>
+          </div>
+
+          <button
+            className="admin-mobile-close"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="Close menu"
           >
-            View Website →
-          </Link>
+            <X size={20} />
+          </button>
         </div>
 
-        {/* Overview */}
-        <h2 className="mb-5 text-xl font-semibold">
-          Overview
-        </h2>
+        <div className="admin-sidebar-label">MAIN MENU</div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {cards.map((card) => (
-            <div
-              key={card.title}
-              className="rounded-2xl border border-white/10 bg-[#171722] p-6 transition hover:border-purple-500/50"
+        <nav className="admin-sidebar-nav">
+          <Link
+            to="/admin"
+            className="admin-nav-link admin-nav-active"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <LayoutDashboard size={19} />
+            <span>Dashboard</span>
+          </Link>
+
+          <div className="admin-sidebar-label admin-nav-section-label">
+            MANAGEMENT
+          </div>
+
+          {managementItems.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                className="admin-nav-link"
+                onClick={() => setSidebarOpen(false)}
+              >
+                <Icon size={19} />
+                <span>{item.title}</span>
+                <ChevronRight className="admin-nav-arrow" size={15} />
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="admin-sidebar-bottom">
+          <div className="admin-sidebar-security">
+            <ShieldCheck size={20} />
+            <div>
+              <strong>Secure Admin</strong>
+              <span>Protected access</span>
+            </div>
+          </div>
+
+          <div className="admin-sidebar-user">
+            <div className="admin-sidebar-avatar">
+              {(admin?.name || "A").charAt(0).toUpperCase()}
+            </div>
+
+            <div className="admin-sidebar-user-info">
+              <strong>{admin?.name || "Administrator"}</strong>
+              <span>Administrator</span>
+            </div>
+
+            <span className="admin-online-dot" />
+          </div>
+        </div>
+      </aside>
+
+      <main className="admin-main">
+        <header className="admin-topbar">
+          <div className="admin-topbar-left">
+            <button
+              className="admin-menu-toggle"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open menu"
             >
-              <div className="flex items-center justify-between">
-                <p className="text-gray-400">
-                  {card.title}
-                </p>
+              <Menu size={22} />
+            </button>
 
-                <span className="text-3xl">
-                  {card.icon}
-                </span>
+            <div>
+              <span className="admin-breadcrumb">Workspace</span>
+              <h2>Dashboard</h2>
+            </div>
+          </div>
+
+          <div className="admin-topbar-right">
+            <div className="admin-secure-badge">
+              <span />
+              Admin Session Active
+            </div>
+
+            <Link to="/courses" className="admin-view-site">
+              <ExternalLink size={16} />
+              <span>View Website</span>
+            </Link>
+          </div>
+        </header>
+
+        <div className="admin-content">
+          <section className="admin-welcome">
+            <div className="admin-welcome-content">
+              <div className="admin-welcome-label">
+                <Sparkles size={15} />
+                YOUR ACADEMY AT A GLANCE
               </div>
 
-              <h3 className="mt-5 text-3xl font-bold">
-                {card.value}
-              </h3>
+              <h1>
+                Welcome back, <span>{firstName}!</span>
+              </h1>
+
+              <p>
+                Here's what's happening with your academy today.
+                Manage your courses, students and payments from one place.
+              </p>
             </div>
-          ))}
+
+            <div className="admin-welcome-art">
+              <div className="admin-art-circle admin-art-circle-one" />
+              <div className="admin-art-circle admin-art-circle-two" />
+              <div className="admin-art-icon">
+                <GraduationCap size={49} />
+              </div>
+              <Sparkles className="admin-art-spark" size={20} />
+            </div>
+          </section>
+
+          <section className="admin-overview-section">
+            <div className="admin-section-heading">
+              <div>
+                <span>PERFORMANCE</span>
+                <h2>Academy Overview</h2>
+              </div>
+
+              <div className="admin-live-indicator">
+                <Activity size={15} />
+                Live Statistics
+              </div>
+            </div>
+
+            <div className="admin-stats-grid">
+              {statCards.map((card) => {
+                const Icon = card.icon;
+
+                return (
+                  <div
+                    className="admin-stat-card"
+                    key={card.title}
+                  >
+                    <div className="admin-stat-top">
+                      <div className={`admin-stat-icon ${card.color}`}>
+                        <Icon size={21} />
+                      </div>
+
+                      <ArrowUpRight size={18} className="admin-stat-arrow" />
+                    </div>
+
+                    <div className="admin-stat-value">
+                      {card.value}
+                    </div>
+
+                    <h3>{card.title}</h3>
+                    <p>{card.description}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="admin-management-section">
+            <div className="admin-section-heading">
+              <div>
+                <span>CONTROL CENTER</span>
+                <h2>Manage Your Academy</h2>
+              </div>
+
+              <span className="admin-management-count">
+                {managementItems.length} Modules
+              </span>
+            </div>
+
+            <div className="admin-management-grid">
+              {managementItems.map((item) => {
+                const Icon = item.icon;
+
+                return (
+                  <Link
+                    to={item.path}
+                    className="admin-management-card"
+                    key={item.path}
+                  >
+                    <div className="admin-management-top">
+                      <div className={`admin-management-icon ${item.color}`}>
+                        <Icon size={23} />
+                      </div>
+
+                      <span className="admin-management-tag">
+                        {item.tag}
+                      </span>
+                    </div>
+
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+
+                    <div className="admin-management-link">
+                      Open Module
+                      <ArrowUpRight size={17} />
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+
+          <footer className="admin-footer">
+            <div>
+              <strong>NGAnimationCR Academy</strong>
+              <span>Admin Workspace</span>
+            </div>
+
+            <p>Learn. Create. Grow.</p>
+          </footer>
         </div>
-
-        {/* Management */}
-        <div className="mt-12">
-          <h2 className="mb-5 text-xl font-semibold">
-            Management
-          </h2>
-
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-
-            <Link
-              to="/admin/courses"
-              className="rounded-2xl border border-white/10 bg-[#171722] p-6 transition hover:border-purple-500"
-            >
-              <span className="text-3xl">📚</span>
-              <h3 className="mt-3 text-lg font-semibold">Courses</h3>
-              <p className="mt-1 text-sm text-gray-400">
-                Add, edit and manage courses
-              </p>
-            </Link>
-
-            <Link
-              to="/admin/lessons"
-              className="rounded-2xl border border-white/10 bg-[#171722] p-6 transition hover:border-purple-500"
-            >
-              <span className="text-3xl">🎬</span>
-              <h3 className="mt-3 text-lg font-semibold">
-                Lessons & Videos
-              </h3>
-              <p className="mt-1 text-sm text-gray-400">
-                Add lessons and manage video links
-              </p>
-            </Link>
-
-            <Link
-              to="/admin/students"
-              className="rounded-2xl border border-white/10 bg-[#171722] p-6 transition hover:border-purple-500"
-            >
-              <span className="text-3xl">👨‍🎓</span>
-              <h3 className="mt-3 text-lg font-semibold">Students</h3>
-              <p className="mt-1 text-sm text-gray-400">
-                View and manage registered students
-              </p>
-            </Link>
-
-            <Link
-              to="/admin/orders"
-              className="rounded-2xl border border-white/10 bg-[#171722] p-6 transition hover:border-purple-500"
-            >
-              <span className="text-3xl">💳</span>
-              <h3 className="mt-3 text-lg font-semibold">Orders</h3>
-              <p className="mt-1 text-sm text-gray-400">
-                View payment orders and transaction details
-              </p>
-            </Link>
-
-            <Link
-              to="/admin/enrollments"
-              className="rounded-2xl border border-white/10 bg-[#171722] p-6 transition hover:border-purple-500"
-            >
-              <span className="text-3xl">🎓</span>
-              <h3 className="mt-3 text-lg font-semibold">
-                Enrollments
-              </h3>
-              <p className="mt-1 text-sm text-gray-400">
-                View enrolled students and course details
-              </p>
-            </Link>
-
-          </div>
-        </div>
-
-      </div>
+      </main>
     </div>
   );
 }

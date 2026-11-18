@@ -1,6 +1,29 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  Package,
+  CheckCircle2,
+  Clock3,
+  XCircle,
+  IndianRupee,
+  RefreshCw,
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  X,
+  ShoppingBag,
+  CreditCard,
+  UserRound,
+  CalendarDays,
+  Hash,
+  BookOpen,
+  ArrowUpRight,
+  Filter,
+} from "lucide-react";
+
+import "../styles/admin-orders.css";
 
 const money = (paise) =>
   `₹${(Number(paise || 0) / 100).toLocaleString("en-IN", {
@@ -9,7 +32,9 @@ const money = (paise) =>
 
 const dateFormat = (value) => {
   if (!value) return "—";
+
   const date = new Date(String(value).replace(" ", "T"));
+
   return Number.isNaN(date.getTime())
     ? value
     : date.toLocaleString("en-IN", {
@@ -18,11 +43,40 @@ const dateFormat = (value) => {
       });
 };
 
-const statusStyle = {
-  paid: "bg-green-500/15 text-green-400 border-green-500/30",
-  pending: "bg-yellow-500/15 text-yellow-400 border-yellow-500/30",
-  failed: "bg-red-500/15 text-red-400 border-red-500/30",
+const statusConfig = {
+  paid: {
+    label: "Paid",
+    className: "ao-status-paid",
+    icon: CheckCircle2,
+  },
+  pending: {
+    label: "Pending",
+    className: "ao-status-pending",
+    icon: Clock3,
+  },
+  failed: {
+    label: "Failed",
+    className: "ao-status-failed",
+    icon: XCircle,
+  },
 };
+
+function StatusBadge({ status }) {
+  const config = statusConfig[status] || {
+    label: status || "Unknown",
+    className: "ao-status-default",
+    icon: Clock3,
+  };
+
+  const Icon = config.icon;
+
+  return (
+    <span className={`ao-status ${config.className}`}>
+      <Icon size={13} />
+      {config.label}
+    </span>
+  );
+}
 
 export default function AdminOrders() {
   const [orders, setOrders] = useState([]);
@@ -43,6 +97,7 @@ export default function AdminOrders() {
 
       const response = await fetch("/api/admin/orders.php", {
         credentials: "include",
+        cache: "no-store",
       });
 
       const data = await response.json();
@@ -62,6 +117,20 @@ export default function AdminOrders() {
 
   useEffect(() => {
     loadOrders();
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setSelected(null);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   const filteredOrders = useMemo(() => {
@@ -87,8 +156,13 @@ export default function AdminOrders() {
     });
   }, [orders, search, status]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / perPage));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredOrders.length / perPage)
+  );
+
   const currentPage = Math.min(page, totalPages);
+
   const visibleOrders = filteredOrders.slice(
     (currentPage - 1) * perPage,
     currentPage * perPage
@@ -102,255 +176,449 @@ export default function AdminOrders() {
     {
       title: "Total Orders",
       value: summary.total_orders ?? orders.length,
-      icon: "📦",
+      icon: Package,
+      className: "ao-stat-purple",
+      description: "All payment orders",
     },
     {
       title: "Paid Orders",
       value: summary.paid_orders ?? 0,
-      icon: "✅",
+      icon: CheckCircle2,
+      className: "ao-stat-green",
+      description: "Successfully completed",
     },
     {
       title: "Pending Orders",
       value: summary.pending_orders ?? 0,
-      icon: "⏳",
+      icon: Clock3,
+      className: "ao-stat-yellow",
+      description: "Awaiting confirmation",
     },
     {
       title: "Failed Orders",
       value: summary.failed_orders ?? 0,
-      icon: "❌",
+      icon: XCircle,
+      className: "ao-stat-red",
+      description: "Unsuccessful payments",
     },
     {
       title: "Total Revenue",
       value: money(summary.total_revenue_paise),
-      icon: "💰",
+      icon: IndianRupee,
+      className: "ao-stat-blue",
+      description: "Revenue from paid orders",
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#09090f] text-white px-4 py-10 md:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+    <div className="ao-page">
+      <div className="ao-container">
+
+        {/* HEADER */}
+
+        <header className="ao-header">
           <div>
-            <p className="text-purple-400 text-sm font-semibold">
+            <div className="ao-eyebrow">
+              <span className="ao-eyebrow-dot"></span>
               NGAnimationCR Academy
-            </p>
-            <h1 className="text-3xl font-bold mt-2">Orders Management</h1>
-            <p className="text-gray-400 mt-2">
-              View and track all course payment orders
+            </div>
+
+            <h1>Orders Management</h1>
+
+            <p>
+              Manage transactions, monitor payments and track course orders.
             </p>
           </div>
 
-          <div className="flex gap-3">
+          <div className="ao-header-actions">
             <button
+              type="button"
+              className="ao-refresh-btn"
               onClick={loadOrders}
               disabled={loading}
-              className="px-4 py-3 rounded-xl border border-white/10 hover:border-purple-500 disabled:opacity-50"
             >
-              ↻ Refresh
+              <RefreshCw
+                size={16}
+                className={loading ? "ao-spin" : ""}
+              />
+              Refresh
             </button>
-            <Link
-              to="/admin"
-              className="px-4 py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-center"
-            >
+
+            <Link to="/admin" className="ao-dashboard-btn">
               Dashboard
+              <ArrowUpRight size={16} />
             </Link>
           </div>
-        </div>
+        </header>
+
+        {/* ERROR */}
 
         {error && (
-          <div className="bg-red-500/10 border border-red-500/30 text-red-300 rounded-xl p-4 mb-6">
-            {error}
+          <div className="ao-error">
+            <XCircle size={19} />
+            <span>{error}</span>
+
+            <button type="button" onClick={loadOrders}>
+              Try Again
+            </button>
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-8">
-          {statCards.map((card) => (
-            <div
-              key={card.title}
-              className="bg-[#171722] border border-white/10 rounded-2xl p-5"
-            >
-              <div className="flex justify-between items-center">
-                <p className="text-gray-400 text-sm">{card.title}</p>
-                <span className="text-2xl">{card.icon}</span>
-              </div>
-              <h2 className="text-2xl font-bold mt-4">{card.value}</h2>
-            </div>
-          ))}
-        </div>
+        {/* STATISTICS */}
 
-        <div className="bg-[#171722] border border-white/10 rounded-2xl p-4 md:p-5 mb-6">
-          <div className="flex flex-col md:flex-row gap-3">
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search order, student, email, course or payment ID..."
-              className="flex-1 bg-[#0b0b12] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-purple-500"
-            />
+        <section className="ao-stats-grid">
+          {statCards.map((card) => {
+            const Icon = card.icon;
 
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              className="bg-[#0b0b12] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-purple-500"
-            >
-              <option value="all">All Status</option>
-              <option value="paid">Paid</option>
-              <option value="pending">Pending</option>
-              <option value="failed">Failed</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="bg-[#171722] border border-white/10 rounded-2xl overflow-hidden">
-          {loading ? (
-            <div className="p-12 text-center text-gray-400">
-              Loading orders...
-            </div>
-          ) : visibleOrders.length === 0 ? (
-            <div className="p-12 text-center text-gray-400">
-              No orders found.
-            </div>
-          ) : (
-            <>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[950px] text-sm">
-                  <thead className="bg-white/5 text-gray-400">
-                    <tr>
-                      {[
-                        "Order",
-                        "Student",
-                        "Course",
-                        "Amount",
-                        "Status",
-                        "Date",
-                        "Action",
-                      ].map((heading) => (
-                        <th key={heading} className="text-left p-4 font-medium">
-                          {heading}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visibleOrders.map((order) => (
-                      <tr
-                        key={order.id}
-                        className="border-t border-white/5 hover:bg-white/[0.02]"
-                      >
-                        <td className="p-4 font-semibold">#{order.id}</td>
-                        <td className="p-4">
-                          <p className="font-medium">{order.student_name || "Unknown"}</p>
-                          <p className="text-gray-500 text-xs mt-1">
-                            {order.student_email || "—"}
-                          </p>
-                        </td>
-                        <td className="p-4">{order.course_title || "Course unavailable"}</td>
-                        <td className="p-4 font-semibold">{money(order.amount_paise)}</td>
-                        <td className="p-4">
-                          <span
-                            className={`inline-block border rounded-full px-3 py-1 text-xs capitalize ${
-                              statusStyle[order.status] ||
-                              "bg-gray-500/15 text-gray-300 border-gray-500/30"
-                            }`}
-                          >
-                            {order.status}
-                          </span>
-                        </td>
-                        <td className="p-4 text-gray-400">
-                          {dateFormat(order.created_at)}
-                        </td>
-                        <td className="p-4">
-                          <button
-                            onClick={() => setSelected(order)}
-                            className="text-purple-400 hover:text-purple-300 font-medium"
-                          >
-                            Details
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="flex flex-col sm:flex-row justify-between items-center gap-3 p-4 border-t border-white/10">
-                <p className="text-gray-400 text-sm">
-                  Showing {filteredOrders.length ? (currentPage - 1) * perPage + 1 : 0}
-                  {" "}to{" "}
-                  {Math.min(currentPage * perPage, filteredOrders.length)}
-                  {" "}of {filteredOrders.length} orders
-                </p>
-                <div className="flex gap-2">
-                  <button
-                    disabled={currentPage === 1}
-                    onClick={() => setPage((p) => p - 1)}
-                    className="px-4 py-2 rounded-lg bg-white/5 disabled:opacity-30"
-                  >
-                    Previous
-                  </button>
-                  <span className="px-3 py-2 text-gray-300">
-                    {currentPage} / {totalPages}
-                  </span>
-                  <button
-                    disabled={currentPage === totalPages}
-                    onClick={() => setPage((p) => p + 1)}
-                    className="px-4 py-2 rounded-lg bg-white/5 disabled:opacity-30"
-                  >
-                    Next
-                  </button>
+            return (
+              <div className="ao-stat-card" key={card.title}>
+                <div className="ao-stat-top">
+                  <div className={`ao-stat-icon ${card.className}`}>
+                    <Icon size={21} />
+                  </div>
                 </div>
+
+                <p className="ao-stat-title">{card.title}</p>
+
+                <h2>{card.value}</h2>
+
+                <span className="ao-stat-description">
+                  {card.description}
+                </span>
               </div>
-            </>
+            );
+          })}
+        </section>
+
+        {/* ORDERS SECTION */}
+
+        <section className="ao-orders-section">
+
+          <div className="ao-section-heading">
+            <div>
+              <div className="ao-section-title">
+                <ShoppingBag size={19} />
+                <h2>All Orders</h2>
+              </div>
+
+              <p>
+                View and manage all student transactions.
+              </p>
+            </div>
+
+            <div className="ao-order-count">
+              {filteredOrders.length} Orders
+            </div>
+          </div>
+
+          {/* SEARCH AND FILTER */}
+
+          <div className="ao-toolbar">
+            <div className="ao-search-box">
+              <Search size={19} />
+
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search order, student, email, course or payment ID..."
+              />
+
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                >
+                  <X size={17} />
+                </button>
+              )}
+            </div>
+
+            <div className="ao-filter-box">
+              <Filter size={17} />
+
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                aria-label="Filter by order status"
+              >
+                <option value="all">All Status</option>
+                <option value="paid">Paid</option>
+                <option value="pending">Pending</option>
+                <option value="failed">Failed</option>
+              </select>
+            </div>
+          </div>
+
+          {/* TABLE */}
+
+          <div className="ao-table-wrapper">
+            {loading ? (
+              <div className="ao-loading">
+                <div className="ao-loader"></div>
+                <p>Loading orders...</p>
+              </div>
+            ) : visibleOrders.length === 0 ? (
+              <div className="ao-empty">
+                <div className="ao-empty-icon">
+                  <ShoppingBag size={30} />
+                </div>
+
+                <h3>No Orders Found</h3>
+
+                <p>
+                  {search || status !== "all"
+                    ? "Try changing your search or filters."
+                    : "Orders will appear here when students make purchases."}
+                </p>
+
+                {(search || status !== "all") && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearch("");
+                      setStatus("all");
+                    }}
+                  >
+                    Clear Filters
+                  </button>
+                )}
+              </div>
+            ) : (
+              <table className="ao-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {visibleOrders.map((order) => (
+                    <tr key={order.id}>
+                      <td>
+                        <span className="ao-order-id">
+                          #{order.id}
+                        </span>
+                      </td>
+
+                      <td>
+                        <div className="ao-student-cell">
+                          <div className="ao-avatar">
+                            {(order.student_name || "U")
+                              .charAt(0)
+                              .toUpperCase()}
+                          </div>
+
+                          <div className="ao-student-info">
+                            <strong>
+                              {order.student_name || "Unknown"}
+                            </strong>
+
+                            <span>
+                              {order.student_email || "—"}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td>
+                        <div className="ao-course-cell">
+                          <BookOpen size={16} />
+                          <span>
+                            {order.course_title || "Course unavailable"}
+                          </span>
+                        </div>
+                      </td>
+
+                      <td>
+                        <strong className="ao-amount">
+                          {money(order.amount_paise)}
+                        </strong>
+                      </td>
+
+                      <td>
+                        <StatusBadge status={order.status} />
+                      </td>
+
+                      <td>
+                        <span className="ao-date">
+                          {dateFormat(order.created_at)}
+                        </span>
+                      </td>
+
+                      <td>
+                        <button
+                          type="button"
+                          className="ao-details-btn"
+                          onClick={() => setSelected(order)}
+                        >
+                          <Eye size={15} />
+                          Details
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+
+          {/* PAGINATION */}
+
+          {!loading && filteredOrders.length > 0 && (
+            <div className="ao-pagination">
+              <p>
+                Showing{" "}
+                <strong>
+                  {(currentPage - 1) * perPage + 1}
+                </strong>
+                {" "}to{" "}
+                <strong>
+                  {Math.min(
+                    currentPage * perPage,
+                    filteredOrders.length
+                  )}
+                </strong>
+                {" "}of{" "}
+                <strong>{filteredOrders.length}</strong> orders
+              </p>
+
+              <div className="ao-pagination-controls">
+                <button
+                  type="button"
+                  disabled={currentPage === 1}
+                  onClick={() => setPage((p) => p - 1)}
+                >
+                  <ChevronLeft size={17} />
+                  Previous
+                </button>
+
+                <span>
+                  {currentPage} / {totalPages}
+                </span>
+
+                <button
+                  type="button"
+                  disabled={currentPage === totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  Next
+                  <ChevronRight size={17} />
+                </button>
+              </div>
+            </div>
           )}
-        </div>
+        </section>
       </div>
+
+      {/* ORDER DETAILS MODAL */}
 
       {selected && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+          className="ao-modal-overlay"
           onClick={() => setSelected(null)}
         >
           <div
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#171722] border border-white/10 rounded-2xl p-6"
+            className="ao-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ao-modal-title"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex justify-between items-center mb-6">
+            <div className="ao-modal-header">
               <div>
-                <p className="text-purple-400 text-sm">Order Details</p>
-                <h2 className="text-2xl font-bold mt-1">
+                <span className="ao-modal-eyebrow">
+                  TRANSACTION DETAILS
+                </span>
+
+                <h2 id="ao-modal-title">
                   Order #{selected.id}
                 </h2>
               </div>
+
               <button
+                type="button"
+                className="ao-modal-close"
                 onClick={() => setSelected(null)}
-                className="text-gray-400 hover:text-white text-2xl"
-                aria-label="Close"
+                aria-label="Close details"
               >
-                ×
+                <X size={20} />
               </button>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="ao-modal-summary">
+              <div>
+                <span>Order Amount</span>
+                <h3>{money(selected.amount_paise)}</h3>
+              </div>
+
+              <StatusBadge status={selected.status} />
+            </div>
+
+            <div className="ao-detail-grid">
               {[
-                ["Student", selected.student_name],
-                ["Email", selected.student_email],
-                ["Course", selected.course_title],
-                ["Amount", money(selected.amount_paise)],
-                ["Order Status", selected.status],
-                ["Account Status", selected.account_status],
-                ["Order Date", dateFormat(selected.created_at)],
-                ["Order ID", selected.razorpay_order_id],
-                ["Payment ID", selected.razorpay_payment_id],
-              ].map(([label, value]) => (
-                <div key={label} className="bg-[#0b0b12] rounded-xl p-4 min-w-0">
-                  <p className="text-xs text-gray-500 mb-2">{label}</p>
-                  <p className="text-sm break-all">{value || "—"}</p>
-                </div>
-              ))}
+                {
+                  label: "Student Name",
+                  value: selected.student_name,
+                  icon: UserRound,
+                },
+                {
+                  label: "Student Email",
+                  value: selected.student_email,
+                  icon: UserRound,
+                },
+                {
+                  label: "Course",
+                  value: selected.course_title,
+                  icon: BookOpen,
+                },
+                {
+                  label: "Account Status",
+                  value: selected.account_status,
+                  icon: CheckCircle2,
+                },
+                {
+                  label: "Order Date",
+                  value: dateFormat(selected.created_at),
+                  icon: CalendarDays,
+                },
+                {
+                  label: "Order ID",
+                  value: selected.razorpay_order_id,
+                  icon: Hash,
+                },
+                {
+                  label: "Payment ID",
+                  value: selected.razorpay_payment_id,
+                  icon: CreditCard,
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+
+                return (
+                  <div className="ao-detail-item" key={item.label}>
+                    <div className="ao-detail-label">
+                      <Icon size={15} />
+                      {item.label}
+                    </div>
+
+                    <p>{item.value || "—"}</p>
+                  </div>
+                );
+              })}
             </div>
 
             <button
+              type="button"
+              className="ao-modal-done"
               onClick={() => setSelected(null)}
-              className="mt-6 w-full rounded-xl bg-purple-600 hover:bg-purple-700 py-3"
             >
               Close Details
             </button>

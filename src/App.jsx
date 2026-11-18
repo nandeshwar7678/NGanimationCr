@@ -1,6 +1,10 @@
 
 import { useEffect } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import {
+  Routes,
+  Route,
+  useLocation,
+} from 'react-router-dom'
 
 import Navbar from './components/Navbar.jsx'
 import Footer from './components/Footer.jsx'
@@ -37,6 +41,8 @@ import AdminEnrollments from './admin/AdminEnrollments.jsx'
 export default function App() {
   const location = useLocation()
 
+  const isAdminRoute = location.pathname.startsWith('/admin')
+
   useEffect(() => {
     window.scrollTo({
       top: 0,
@@ -47,12 +53,15 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <MagicalParticles />
 
-      <Navbar />
+      {!isAdminRoute && <MagicalParticles />}
+
+      {!isAdminRoute && <Navbar />}
 
       <main className="flex-1">
+
         <Routes>
+
           {/* Main Website */}
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
@@ -81,20 +90,23 @@ export default function App() {
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/contact" element={<Contact />} />
 
-          {/* Admin Dashboard */}
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          {/* Admin Routes */}
+          <Route path="/admin">
+            <Route index element={<AdminDashboard />} />
+            <Route path="dashboard" element={<AdminDashboard />} />
+            <Route path="courses" element={<AdminCourses />} />
+            <Route path="lessons" element={<AdminLessons />} />
+            <Route path="students" element={<AdminStudents />} />
+            <Route path="orders" element={<AdminOrders />} />
+            <Route path="enrollments" element={<AdminEnrollments />} />
+          </Route>
 
-          {/* Admin Management */}
-          <Route path="/admin/courses" element={<AdminCourses />} />
-          <Route path="/admin/lessons" element={<AdminLessons />} />
-          <Route path="/admin/students" element={<AdminStudents />} />
-          <Route path="/admin/orders" element={<AdminOrders />} />
-          <Route path="/admin/enrollments" element={<AdminEnrollments />} />
         </Routes>
+
       </main>
 
-      <Footer />
+      {!isAdminRoute && <Footer />}
+
     </div>
   )
 }

@@ -1,5 +1,6 @@
 
 <?php
+
 header("X-Login-File: my-login-php");
 header("Content-Type: application/json; charset=utf-8");
 
@@ -37,19 +38,16 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     ]);
 }
 
+// HTTPS session cookie settings
 session_set_cookie_params([
     "lifetime" => 0,
     "path" => "/",
-    "secure" => (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off"),
+    "secure" => true,
     "httponly" => true,
     "samesite" => "Lax"
 ]);
 
 session_start();
-
-error_log("LOGIN DEBUG - HTTPS: " . ($_SERVER["HTTPS"] ?? "NOT SET"));
-error_log("LOGIN DEBUG - SESSION ID: " . session_id());
-error_log("LOGIN DEBUG - COOKIE: " . json_encode($_COOKIE));
 
 require_once __DIR__ . "/../config/database.php";
 
@@ -99,8 +97,7 @@ try {
         ]);
     }
 
-    // Block inactive student accounts.
-    // Admin accounts are not affected by student status.
+    // Block inactive student accounts
     if (
         $user["role"] === "student" &&
         $user["account_status"] !== "active"

@@ -1,6 +1,22 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import {
+  ArrowLeft,
+  UserRound,
+  Camera,
+  Upload,
+  Save,
+  LockKeyhole,
+  Mail,
+  ShieldCheck,
+  Sparkles,
+  CheckCircle2,
+  AlertCircle,
+  LoaderCircle,
+  GraduationCap,
+} from "lucide-react";
+import "../styles/profile.css";
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -39,9 +55,9 @@ export default function Profile() {
         }
 
         setUser(data.user);
-        setName(data.user.name);
+        setName(data.user.name || "");
       } catch {
-        setError("Unable to load profile.");
+        setError("Unable to load profile. Please try again.");
       } finally {
         setLoading(false);
       }
@@ -50,6 +66,12 @@ export default function Profile() {
     loadProfile();
   }, [navigate]);
 
+  useEffect(() => {
+    if (!preview) return;
+
+    return () => URL.revokeObjectURL(preview);
+  }, [preview]);
+
   const handlePhotoSelect = (e) => {
     const file = e.target.files?.[0];
 
@@ -57,11 +79,13 @@ export default function Profile() {
 
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       setError("Only JPG, PNG and WEBP photos are allowed.");
+      e.target.value = "";
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
       setError("Photo must be under 5 MB.");
+      e.target.value = "";
       return;
     }
 
@@ -103,7 +127,7 @@ export default function Profile() {
       setPreview("");
       setMessage("Profile photo updated successfully!");
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Photo upload failed.");
     } finally {
       setUploading(false);
     }
@@ -111,6 +135,11 @@ export default function Profile() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!name.trim()) {
+      setError("Please enter your full name.");
+      return;
+    }
 
     try {
       setSaving(true);
@@ -123,7 +152,7 @@ export default function Profile() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ name }),
+        body: JSON.stringify({ name: name.trim() }),
       });
 
       const data = await response.json();
@@ -133,10 +162,10 @@ export default function Profile() {
       }
 
       setUser(data.user);
-      setName(data.user.name);
+      setName(data.user.name || "");
       setMessage("Profile updated successfully!");
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Profile update failed.");
     } finally {
       setSaving(false);
     }
@@ -186,7 +215,7 @@ export default function Profile() {
 
       setPasswordMessage("Password changed successfully!");
     } catch (err) {
-      setPasswordError(err.message);
+      setPasswordError(err.message || "Password change failed.");
     } finally {
       setChangingPassword(false);
     }
@@ -194,15 +223,30 @@ export default function Profile() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
-        Loading profile...
+      <div className="profile-state-page">
+        <div className="profile-loading-card">
+          <LoaderCircle className="profile-loader" size={30} />
+          <p>Loading your profile...</p>
+        </div>
       </div>
     );
   }
 
-  if (!user) return null;
+  if (!user) {
+    return (
+      <div className="profile-state-page">
+        <div className="profile-error-card">
+          <AlertCircle size={30} />
+          <p>{error || "Unable to load your profile."}</p>
+          <Link to="/login" className="profile-primary-btn">
+            Go to Login
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
-  const displayedPhoto = preview || user.profile_photo;
+  const displayedPhoto = preview || user.profile_photo || "";
 
   const photoUrl = displayedPhoto
     ? displayedPhoto.startsWith("http")
@@ -210,238 +254,314 @@ export default function Profile() {
       : `https://aicloudetools.com${displayedPhoto}`
     : "";
 
+  const initials = (user.name || "U").trim().charAt(0).toUpperCase();
+
   return (
-    <div className="min-h-screen bg-slate-950 px-5 py-16 text-white">
-      <div className="mx-auto max-w-xl">
+    <div className="profile-page">
+      <div className="profile-glow profile-glow-one" />
+      <div className="profile-glow profile-glow-two" />
 
-        <Link
-          to="/my-learning"
-          className="text-purple-400 hover:text-purple-300"
-        >
-          ← Back to My Learning
-        </Link>
+      <main className="profile-container">
+        <header className="profile-topbar">
+          <Link to="/my-learning" className="profile-back-link">
+            <ArrowLeft size={17} />
+            <span>Back to My Learning</span>
+          </Link>
 
-        <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-8">
+          <div className="profile-academy-brand">
+            <span className="profile-brand-icon">
+              <GraduationCap size={21} />
+            </span>
+            <span>NGAnimationCR <b>Academy</b></span>
+          </div>
+        </header>
 
-          {/* PROFILE PHOTO */}
+        <section className="profile-heading">
+          <div>
+            <div className="profile-eyebrow">
+              <Sparkles size={15} />
+              ACCOUNT SETTINGS
+            </div>
+            <h1>My Profile<span>.</span></h1>
+            <p>Manage your personal information and keep your account secure.</p>
+          </div>
 
-          <div className="mb-8 text-center">
+          <div className="profile-heading-icon">
+            <UserRound size={34} />
+          </div>
+        </section>
 
-            <div className="mx-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-purple-500 bg-purple-700 text-4xl font-bold">
-              {photoUrl ? (
-                <img
-                  src={photoUrl}
-                  alt="Profile"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                user.name.charAt(0).toUpperCase()
-              )}
+        <div className="profile-layout">
+          <aside className="profile-sidebar">
+            <div className="profile-user-card">
+              <div className="profile-avatar">
+                {photoUrl ? (
+                  <img src={photoUrl} alt="Profile" />
+                ) : (
+                  <span>{initials}</span>
+                )}
+                <div className="profile-avatar-status" />
+              </div>
+
+              <h2>{user.name}</h2>
+              <p>{user.email}</p>
+
+              <div className="profile-role-badge">
+                <ShieldCheck size={14} />
+                {(user.role || "student").toUpperCase()}
+              </div>
+
+              <div className="profile-sidebar-divider" />
+
+              <div className="profile-account-info">
+                <span>Account status</span>
+                <strong>
+                  <i /> Active account
+                </strong>
+              </div>
             </div>
 
-            <h1 className="mt-5 text-3xl font-bold">
-              My Profile
-            </h1>
+            <div className="profile-security-note">
+              <div className="profile-security-icon">
+                <LockKeyhole size={19} />
+              </div>
+              <h3>Your account, protected.</h3>
+              <p>
+                Keep your password private and use a strong password to
+                protect your learning account.
+              </p>
+            </div>
+          </aside>
 
-            <p className="mt-2 text-slate-400">
-              Manage your account information
-            </p>
+          <div className="profile-main">
+            <section className="profile-panel">
+              <div className="profile-panel-heading">
+                <div className="profile-panel-icon">
+                  <UserRound size={19} />
+                </div>
+                <div>
+                  <h2>Personal Information</h2>
+                  <p>Update your profile details and photo.</p>
+                </div>
+              </div>
 
-            <div className="mt-5">
-              <label className="inline-block cursor-pointer rounded-lg border border-purple-500 px-5 py-2 font-semibold text-purple-300 hover:bg-purple-600 hover:text-white">
-                Choose Profile Photo
-
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={handlePhotoSelect}
-                  className="hidden"
-                />
-              </label>
-
-              {photo && (
-                <div className="mt-4">
-                  <p className="mb-3 text-sm text-slate-400">
-                    {photo.name}
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={handlePhotoUpload}
-                    disabled={uploading}
-                    className="rounded-lg bg-purple-600 px-5 py-2 font-semibold hover:bg-purple-700 disabled:opacity-50"
-                  >
-                    {uploading ? "Uploading..." : "Upload Photo"}
-                  </button>
+              {message && (
+                <div className="profile-alert profile-alert-success">
+                  <CheckCircle2 size={18} />
+                  {message}
                 </div>
               )}
 
-              <p className="mt-3 text-xs text-slate-500">
-                JPG, PNG or WEBP · Maximum 5 MB
-              </p>
-            </div>
+              {error && (
+                <div className="profile-alert profile-alert-error">
+                  <AlertCircle size={18} />
+                  {error}
+                </div>
+              )}
+
+              <div className="profile-photo-section">
+                <div className="profile-photo-preview">
+                  {photoUrl ? (
+                    <img src={photoUrl} alt="Profile preview" />
+                  ) : (
+                    <span>{initials}</span>
+                  )}
+                </div>
+
+                <div className="profile-photo-details">
+                  <h3>Profile Picture</h3>
+                  <p>Choose a clear photo to personalize your account.</p>
+
+                  <div className="profile-photo-actions">
+                    <label className="profile-upload-select">
+                      <Camera size={16} />
+                      Choose Photo
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handlePhotoSelect}
+                      />
+                    </label>
+
+                    {photo && (
+                      <button
+                        type="button"
+                        onClick={handlePhotoUpload}
+                        disabled={uploading}
+                        className="profile-upload-btn"
+                      >
+                        {uploading ? (
+                          <LoaderCircle size={16} className="profile-btn-loader" />
+                        ) : (
+                          <Upload size={16} />
+                        )}
+                        {uploading ? "Uploading..." : "Upload Photo"}
+                      </button>
+                    )}
+                  </div>
+
+                  {photo && (
+                    <p className="profile-selected-file">{photo.name}</p>
+                  )}
+
+                  <span className="profile-photo-hint">
+                    JPG, PNG or WEBP · Maximum 5 MB
+                  </span>
+                </div>
+              </div>
+
+              <div className="profile-form-divider" />
+
+              <form onSubmit={handleSubmit} className="profile-form">
+                <div className="profile-field">
+                  <label htmlFor="profile-name">Full Name</label>
+                  <input
+                    id="profile-name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    maxLength={100}
+                    required
+                    placeholder="Enter your full name"
+                  />
+                </div>
+
+                <div className="profile-field">
+                  <label htmlFor="profile-email">Email Address</label>
+                  <div className="profile-input-icon">
+                    <Mail size={17} />
+                    <input
+                      id="profile-email"
+                      type="email"
+                      value={user.email || ""}
+                      disabled
+                    />
+                    <span className="profile-verified">Verified</span>
+                  </div>
+                  <small>Your registered email address cannot be edited here.</small>
+                </div>
+
+                <div className="profile-field">
+                  <label htmlFor="profile-role">Account Type</label>
+                  <input
+                    id="profile-role"
+                    type="text"
+                    value={user.role || "student"}
+                    disabled
+                    className="profile-capitalize"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={saving || !name.trim()}
+                  className="profile-save-btn"
+                >
+                  {saving ? (
+                    <LoaderCircle size={18} className="profile-btn-loader" />
+                  ) : (
+                    <Save size={18} />
+                  )}
+                  {saving ? "Saving Changes..." : "Save Changes"}
+                </button>
+              </form>
+            </section>
+
+            <section className="profile-panel profile-password-panel">
+              <div className="profile-panel-heading">
+                <div className="profile-panel-icon profile-lock-icon">
+                  <LockKeyhole size={19} />
+                </div>
+                <div>
+                  <h2>Change Password</h2>
+                  <p>Update your password to keep your account secure.</p>
+                </div>
+              </div>
+
+              {passwordMessage && (
+                <div className="profile-alert profile-alert-success">
+                  <CheckCircle2 size={18} />
+                  {passwordMessage}
+                </div>
+              )}
+
+              {passwordError && (
+                <div className="profile-alert profile-alert-error">
+                  <AlertCircle size={18} />
+                  {passwordError}
+                </div>
+              )}
+
+              <form onSubmit={handlePasswordChange} className="profile-form">
+                <div className="profile-field">
+                  <label htmlFor="current-password">Current Password</label>
+                  <input
+                    id="current-password"
+                    type="password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    autoComplete="current-password"
+                    required
+                    placeholder="Enter current password"
+                  />
+                </div>
+
+                <div className="profile-field">
+                  <label htmlFor="new-password">New Password</label>
+                  <input
+                    id="new-password"
+                    type="password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    autoComplete="new-password"
+                    minLength={8}
+                    required
+                    placeholder="Minimum 8 characters"
+                  />
+                  <small>Use at least 8 characters for better security.</small>
+                </div>
+
+                <div className="profile-field">
+                  <label htmlFor="confirm-password">Confirm New Password</label>
+                  <input
+                    id="confirm-password"
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    autoComplete="new-password"
+                    minLength={8}
+                    required
+                    placeholder="Re-enter your new password"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={
+                    changingPassword ||
+                    !currentPassword ||
+                    !newPassword ||
+                    !confirmPassword
+                  }
+                  className="profile-password-btn"
+                >
+                  {changingPassword ? (
+                    <LoaderCircle size={18} className="profile-btn-loader" />
+                  ) : (
+                    <LockKeyhole size={17} />
+                  )}
+                  {changingPassword ? "Updating Password..." : "Update Password"}
+                </button>
+              </form>
+            </section>
           </div>
-
-          {message && (
-            <div className="mb-5 rounded-lg bg-green-500/10 p-3 text-green-400">
-              {message}
-            </div>
-          )}
-
-          {error && (
-            <div className="mb-5 rounded-lg bg-red-500/10 p-3 text-red-400">
-              {error}
-            </div>
-          )}
-
-          {/* BASIC PROFILE FORM */}
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-
-            <div>
-              <label className="mb-2 block text-sm text-slate-300">
-                Full Name
-              </label>
-
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                maxLength={100}
-                required
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-purple-500"
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm text-slate-300">
-                Email Address
-              </label>
-
-              <input
-                type="email"
-                value={user.email}
-                disabled
-                className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-slate-400"
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm text-slate-300">
-                Account Type
-              </label>
-
-              <input
-                type="text"
-                value={user.role}
-                disabled
-                className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 capitalize text-slate-400"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={saving || !name.trim()}
-              className="w-full rounded-lg bg-purple-600 px-5 py-3 font-semibold transition hover:bg-purple-700 disabled:opacity-50"
-            >
-              {saving ? "Saving..." : "Save Changes"}
-            </button>
-
-          </form>
-
-          {/* CHANGE PASSWORD */}
-
-          <div className="my-8 border-t border-slate-700"></div>
-
-          <h2 className="mb-2 text-2xl font-bold">
-            Change Password
-          </h2>
-
-          <p className="mb-6 text-sm text-slate-400">
-            Update your account password securely.
-          </p>
-
-          {passwordMessage && (
-            <div className="mb-5 rounded-lg bg-green-500/10 p-3 text-green-400">
-              {passwordMessage}
-            </div>
-          )}
-
-          {passwordError && (
-            <div className="mb-5 rounded-lg bg-red-500/10 p-3 text-red-400">
-              {passwordError}
-            </div>
-          )}
-
-          <form onSubmit={handlePasswordChange} className="space-y-5">
-
-            <div>
-              <label className="mb-2 block text-sm text-slate-300">
-                Current Password
-              </label>
-
-              <input
-                type="password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                autoComplete="current-password"
-                required
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-purple-500"
-                placeholder="Enter current password"
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm text-slate-300">
-                New Password
-              </label>
-
-              <input
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                autoComplete="new-password"
-                minLength={8}
-                required
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-purple-500"
-                placeholder="Minimum 8 characters"
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm text-slate-300">
-                Confirm New Password
-              </label>
-
-              <input
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                autoComplete="new-password"
-                minLength={8}
-                required
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-purple-500"
-                placeholder="Confirm new password"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={
-                changingPassword ||
-                !currentPassword ||
-                !newPassword ||
-                !confirmPassword
-              }
-              className="w-full rounded-lg border border-purple-500 bg-purple-600 px-5 py-3 font-semibold transition hover:bg-purple-700 disabled:opacity-50"
-            >
-              {changingPassword ? "Updating Password..." : "Change Password"}
-            </button>
-
-          </form>
-
         </div>
-      </div>
+
+        <footer className="profile-footer">
+          <span>© {new Date().getFullYear()} NGAnimationCR Academy</span>
+          <span>Learn. Create. Grow.</span>
+        </footer>
+      </main>
     </div>
   );
 }

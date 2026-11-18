@@ -1,6 +1,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+
 import {
   Home as HomeIcon,
   ChevronDown,
@@ -8,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   UserRound,
+  Sparkles,
 } from 'lucide-react'
 
 import logo from '../assets/logo.png'
@@ -43,7 +45,7 @@ export default function Navbar() {
   const isPaymentPage =
     new URLSearchParams(location.search).get('type') === 'payment'
 
-  // Verify current login session
+  // Verify login session
   useEffect(() => {
     let isMounted = true
 
@@ -86,7 +88,7 @@ export default function Navbar() {
     }
   }, [location.pathname, location.search])
 
-  // Close dropdown when clicking outside
+  // Close dropdown outside click
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
@@ -116,7 +118,7 @@ export default function Navbar() {
       isActive(to) && !(to === '/contact' && isPaymentPage)
 
     return active
-      ? 'font-semibold text-white'
+      ? 'text-white font-semibold'
       : 'text-white/60 hover:text-white'
   }
 
@@ -155,182 +157,234 @@ export default function Navbar() {
   return (
     <header
       ref={profileRef}
-      className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#080811]/90 text-white shadow-lg shadow-black/10 backdrop-blur-2xl"
+      className="sticky top-0 z-50 border-b border-white/[0.06] bg-[#080914]/85 text-white shadow-[0_8px_35px_rgba(0,0,0,0.25)] backdrop-blur-2xl"
     >
-      {/* Main Navbar */}
-      <div className="container-x flex min-h-[68px] items-center justify-between gap-4 px-4 sm:px-5 lg:h-[76px]">
 
-        {/* Logo */}
-        <NavLink
-          to="/"
-          aria-label="NGanimationCr Home"
-          className="flex min-w-0 shrink-0 items-center gap-2.5"
-        >
-          <img
-            src={logo}
-            alt="NGanimationCr Logo"
-            className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9"
-          />
+      {/* TOP NAVBAR */}
 
-          <span className="truncate font-display text-sm font-bold tracking-tight sm:text-base lg:text-lg">
-            <InteractiveBrandText />
-          </span>
-        </NavLink>
+      <div className="container-x">
 
-        {/* Desktop Navigation */}
-        <nav
-          aria-label="Main navigation"
-          className="hidden items-center gap-4 xl:gap-6 lg:flex"
-        >
-          {links.map((link) => {
-            const active =
-              isActive(link.to) &&
-              !(link.to === '/contact' && isPaymentPage)
+        <div className="flex min-h-[72px] items-center justify-between gap-3 lg:min-h-[82px]">
 
-            return (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                aria-current={active ? 'page' : undefined}
-                className={() =>
-                  `relative flex h-[76px] shrink-0 items-center text-sm transition-colors duration-200 ${getLinkClass(link.to)}`
-                }
-              >
-                {link.label}
+          {/* BRAND LOGO */}
 
-                {active && (
-                  <span className="absolute inset-x-0 bottom-[17px] h-0.5 rounded-full bg-gradient-to-r from-violet-400 to-sky-400" />
+          <NavLink
+            to="/"
+            aria-label="NGAnimationCR Academy Home"
+            className="group flex min-w-0 shrink-0 items-center gap-3"
+          >
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-400/20 bg-gradient-to-br from-violet-500/20 to-sky-500/10 shadow-[0_0_25px_rgba(128,103,255,0.12)] transition duration-300 group-hover:scale-105 group-hover:border-violet-400/50 sm:h-11 sm:w-11">
+              <img
+                src={logo}
+                alt="NGAnimationCR Logo"
+                className="h-8 w-8 object-contain sm:h-9 sm:w-9"
+              />
+
+              <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-[#080914] bg-emerald-400" />
+            </div>
+
+            <div className="flex min-w-0 flex-col">
+              <span className="truncate font-display text-sm font-bold tracking-tight text-white sm:text-base lg:text-lg">
+                <InteractiveBrandText />
+              </span>
+
+              <span className="flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-violet-300 sm:text-[10px]">
+                <Sparkles size={10} />
+                Creative Academy
+              </span>
+            </div>
+          </NavLink>
+
+          {/* DESKTOP NAVIGATION */}
+
+          <nav
+            aria-label="Main navigation"
+            className="hidden items-center gap-3 lg:flex xl:gap-5"
+          >
+            {links.map((link) => {
+              const active =
+                isActive(link.to) &&
+                !(link.to === '/contact' && isPaymentPage)
+
+              return (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  aria-current={active ? 'page' : undefined}
+                  className={() =>
+                    `group relative flex h-[82px] shrink-0 items-center text-[13px] font-medium transition-colors duration-300 xl:text-sm ${
+                      getLinkClass(link.to)
+                    }`
+                  }
+                >
+                  {link.label}
+
+                  <span
+                    className={`absolute bottom-[21px] left-0 h-[2px] rounded-full bg-gradient-to-r from-violet-400 to-sky-400 transition-all duration-300 ${
+                      active
+                        ? 'w-full opacity-100'
+                        : 'w-0 opacity-0 group-hover:w-full group-hover:opacity-100'
+                    }`}
+                  />
+                </NavLink>
+              )
+            })}
+          </nav>
+
+          {/* ACCOUNT SECTION */}
+
+          <div className="relative flex shrink-0 items-center gap-2 sm:gap-3">
+
+            {/* LOGGED OUT */}
+
+            {!authLoading && !user && (
+              <>
+                <NavLink
+                  to="/login"
+                  className="rounded-full px-3 py-2 text-xs font-semibold text-white/75 transition duration-300 hover:bg-white/5 hover:text-white sm:px-4 sm:text-sm"
+                >
+                  Login
+                </NavLink>
+
+                <NavLink
+                  to="/register"
+                  className="group relative overflow-hidden rounded-full bg-gradient-to-r from-violet-600 to-sky-500 px-4 py-2.5 text-xs font-bold text-white shadow-[0_5px_20px_rgba(128,103,255,0.25)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(128,103,255,0.4)] sm:px-5 sm:text-sm"
+                >
+                  <span className="relative z-10 flex items-center gap-1.5">
+                    Get Started
+                    <Sparkles size={13} />
+                  </span>
+                </NavLink>
+              </>
+            )}
+
+            {/* LOGGED IN */}
+
+            {!authLoading && user && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen((prev) => !prev)}
+                  aria-expanded={profileOpen}
+                  aria-label="Open profile menu"
+                  className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] p-1.5 pr-2.5 transition duration-300 hover:border-violet-400/50 hover:bg-violet-500/10 sm:pr-3"
+                >
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 via-purple-600 to-sky-500 text-sm font-bold text-white shadow-lg">
+                    {initials}
+                  </span>
+
+                  <span className="hidden max-w-[100px] truncate text-sm font-semibold text-white sm:block">
+                    {user.name}
+                  </span>
+
+                  <ChevronDown
+                    size={15}
+                    className={`text-white/60 transition-transform duration-300 ${
+                      profileOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {/* PROFILE DROPDOWN */}
+
+                {profileOpen && (
+                  <div className="absolute right-0 top-full z-[100] mt-3 w-64 overflow-hidden rounded-2xl border border-white/10 bg-[#111326]/95 shadow-[0_20px_60px_rgba(0,0,0,0.55)] backdrop-blur-2xl animate-fade-up">
+
+                    <div className="border-b border-white/10 bg-gradient-to-br from-violet-500/10 to-sky-500/5 px-4 py-5">
+
+                      <div className="flex items-center gap-3">
+
+                        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-sky-500 text-base font-bold">
+                          {initials}
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-bold text-white">
+                            {user.name}
+                          </p>
+
+                          <p className="mt-1 truncate text-xs text-white/50">
+                            {user.email}
+                          </p>
+                        </div>
+
+                      </div>
+
+                      <span className="mt-3 inline-flex rounded-full border border-violet-400/20 bg-violet-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-violet-300">
+                        {user.role}
+                      </span>
+
+                    </div>
+
+                    <div className="space-y-1 p-2">
+
+                      <NavLink
+                        to="/profile"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-white/70 transition hover:bg-white/[0.07] hover:text-white"
+                      >
+                        <UserRound size={18} />
+                        My Profile
+                      </NavLink>
+
+                      {isStudent && (
+                        <NavLink
+                          to="/my-learning"
+                          onClick={() => setProfileOpen(false)}
+                          className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-white/70 transition hover:bg-white/[0.07] hover:text-white"
+                        >
+                          <GraduationCap size={18} />
+                          My Learning
+                        </NavLink>
+                      )}
+
+                      {isAdmin && (
+                        <NavLink
+                          to="/admin/dashboard"
+                          onClick={() => setProfileOpen(false)}
+                          className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-violet-300 transition hover:bg-violet-500/10 hover:text-violet-200"
+                        >
+                          <LayoutDashboard size={18} />
+                          Admin Dashboard
+                        </NavLink>
+                      )}
+
+                      <div className="my-1 border-t border-white/[0.07]" />
+
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        disabled={loggingOut}
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
+                      >
+                        <LogOut size={18} />
+                        {loggingOut ? 'Logging out...' : 'Logout'}
+                      </button>
+
+                    </div>
+                  </div>
                 )}
-              </NavLink>
-            )
-          })}
-        </nav>
+              </>
+            )}
 
-        {/* Single Account Menu - Desktop and Mobile */}
-        <div className="relative flex shrink-0 items-center gap-3">
+            {/* AUTH LOADING */}
 
-          {!authLoading && !user && (
-            <>
-              <NavLink
-                to="/login"
-                className="text-sm font-medium text-white/80 transition hover:text-white"
-              >
-                Login
-              </NavLink>
+            {authLoading && (
+              <div className="h-10 w-10 animate-pulse rounded-full border border-white/10 bg-white/10" />
+            )}
 
-              <NavLink
-                to="/register"
-                className="rounded-full bg-gradient-to-r from-violet-600 to-sky-500 px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
-              >
-                Register
-              </NavLink>
-            </>
-          )}
-
-          {!authLoading && user && (
-            <>
-              <button
-                type="button"
-                onClick={() => setProfileOpen((prev) => !prev)}
-                aria-expanded={profileOpen}
-                aria-label="Open profile menu"
-                className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] p-1.5 pr-3 transition hover:border-violet-400/50 hover:bg-white/10"
-              >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-sky-500 text-sm font-bold text-white">
-                  {initials}
-                </span>
-
-                <span className="hidden max-w-[110px] truncate text-sm font-medium text-white sm:block">
-                  {user.name}
-                </span>
-
-                <ChevronDown
-                  size={15}
-                  className={`text-white/60 transition-transform ${
-                    profileOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-
-              {profileOpen && (
-                <div className="absolute right-0 top-full z-[100] mt-3 w-64 overflow-hidden rounded-2xl border border-white/10 bg-[#171722] shadow-2xl shadow-black/50">
-
-                  <div className="border-b border-white/10 px-4 py-4">
-                    <p className="truncate text-sm font-semibold text-white">
-                      {user.name}
-                    </p>
-
-                    <p className="mt-1 truncate text-xs text-gray-400">
-                      {user.email}
-                    </p>
-
-                    <span className="mt-2 inline-block rounded-full bg-violet-500/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-300">
-                      {user.role}
-                    </span>
-                  </div>
-
-                  <div className="p-2">
-
-                    <NavLink
-                      to="/profile"
-                      onClick={() => setProfileOpen(false)}
-                      className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-gray-300 transition hover:bg-white/10 hover:text-white"
-                    >
-                      <UserRound size={18} />
-                      My Profile
-                    </NavLink>
-
-                    {isStudent && (
-                      <NavLink
-                        to="/my-learning"
-                        onClick={() => setProfileOpen(false)}
-                        className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-gray-300 transition hover:bg-white/10 hover:text-white"
-                      >
-                        <GraduationCap size={18} />
-                        My Learning
-                      </NavLink>
-                    )}
-
-                    {isAdmin && (
-                      <NavLink
-                        to="/admin/dashboard"
-                        onClick={() => setProfileOpen(false)}
-                        className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-violet-300 transition hover:bg-violet-500/10 hover:text-violet-200"
-                      >
-                        <LayoutDashboard size={18} />
-                        Admin Dashboard
-                      </NavLink>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      disabled={loggingOut}
-                      className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
-                    >
-                      <LogOut size={18} />
-                      {loggingOut ? 'Logging out...' : 'Logout'}
-                    </button>
-
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-
-          {authLoading && (
-            <div className="h-9 w-9 animate-pulse rounded-full bg-white/10" />
-          )}
+          </div>
 
         </div>
       </div>
 
-      {/* Mobile Navigation */}
+      {/* MOBILE NAVIGATION */}
+
       <nav
         aria-label="Mobile navigation"
-        className="overflow-x-auto whitespace-nowrap border-t border-white/[0.06] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden"
+        className="border-t border-white/[0.06] bg-white/[0.015] lg:hidden"
       >
-        <div className="flex h-11 min-w-max items-center gap-6 px-4 sm:h-12 sm:gap-7 sm:px-5">
+        <div className="scrollbar-hide flex h-12 items-center gap-6 overflow-x-auto px-5 sm:gap-8">
 
           {links.map((link) => {
             const active =
@@ -341,27 +395,33 @@ export default function Navbar() {
               <NavLink
                 key={link.to}
                 to={link.to}
-                aria-label={link.to === '/' ? 'Home' : link.label}
                 aria-current={active ? 'page' : undefined}
                 className={() =>
-                  `relative flex h-full shrink-0 items-center text-sm transition-colors duration-200 ${getLinkClass(link.to)}`
+                  `relative flex h-full shrink-0 items-center text-xs font-medium transition-colors duration-300 sm:text-sm ${
+                    getLinkClass(link.to)
+                  }`
                 }
               >
                 {link.to === '/' ? (
-                  <HomeIcon size={19} strokeWidth={2} />
+                  <HomeIcon size={18} strokeWidth={2} />
                 ) : (
                   link.label
                 )}
 
-                {active && (
-                  <span className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-gradient-to-r from-violet-400 to-sky-400" />
-                )}
+                <span
+                  className={`absolute bottom-0 left-0 h-[2px] rounded-full bg-gradient-to-r from-violet-400 to-sky-400 transition-all duration-300 ${
+                    active
+                      ? 'w-full opacity-100'
+                      : 'w-0 opacity-0'
+                  }`}
+                />
               </NavLink>
             )
           })}
 
         </div>
       </nav>
+
     </header>
   )
 }

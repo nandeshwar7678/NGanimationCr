@@ -45,6 +45,49 @@ function sendResponse($success, $message, $extra = [], $status = 200) {
     exit;
 }
 
+// Convert rupees to paise safely
+function rupeesToPaise($value) {
+    if (!is_numeric($value) || !is_finite((float)$value)) {
+        return null;
+    }
+
+    $amount = (float)$value;
+
+    if ($amount < 0 || $amount > 999999999) {
+        return null;
+    }
+
+    return (int)round($amount * 100);
+}
+
+// Validate paise amount
+function validatePaise($value) {
+    if (!is_numeric($value) || !is_finite((float)$value)) {
+        return null;
+    }
+
+    $amount = (float)$value;
+
+    if ($amount < 0 || $amount > 999999999999) {
+        return null;
+    }
+
+    return (int)round($amount);
+}
+
+// Calculate discount percentage
+function calculateDiscount($original, $selling) {
+    $original = (int)$original;
+    $selling = (int)$selling;
+
+    if ($original <= 0 || $selling >= $original) {
+        return 0;
+    }
+
+    return round((($original - $selling) / $original) * 100, 2);
+}
+
+// Login check
 if (!isset($_SESSION["user_id"])) {
     sendResponse(false, "Please login first.", [], 401);
 }
@@ -53,12 +96,16 @@ require_once __DIR__ . "/../config/database.php";
 
 try {
 
-    // ADMIN CHECK
+    // =========================================
+    // ADMIN AUTHORIZATION
+    // =========================================
+
     $auth = $pdo->prepare(
         "SELECT role FROM users WHERE id = ? LIMIT 1"
     );
 
     $auth->execute([$_SESSION["user_id"]]);
+
     $user = $auth->fetch(PDO::FETCH_ASSOC);
 
     if (!$user || $user["role"] !== "admin") {
@@ -67,12 +114,24 @@ try {
 
     $method = $_SERVER["REQUEST_METHOD"];
 
+    // =========================================
     // GET COURSES
+    // =========================================
+
     if ($method === "GET") {
 
         $stmt = $pdo->query(
-            "SELECT id, title, slug, description, price_paise,
-                    level, duration, thumbnail_url, published
+            "SELECT
+                id,
+                title,
+                slug,
+                description,
+                price_paise,
+                original_price_paise,
+                level,
+                duration,
+                thumbnail_url,
+                published
              FROM courses
              ORDER BY id DESC"
         );
@@ -80,9 +139,30 @@ try {
         $courses = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         foreach ($courses as &$course) {
-            $course["price_paise"] = (int) $course["price_paise"];
-            $course["price"] = $course["price_paise"] / 100;
-            $course["published"] = (int) $course["published"];
+
+            $sellingPrice = (int)$course["price_paise"];
+
+            $originalPrice = $course["original_price_paise"] !== null
+                ? (int)$course["original_price_paise"]
+                : $sellingPrice;
+
+            // Keep legacy fields for existing frontend
+            $course["price_paise"] = $sellingPrice;
+            $course["price"] = $sellingPrice / 100;
+
+            // New discount fields
+            $course["original_price_paise"] = $originalPrice;
+            $course["original_price"] = $originalPrice / 100;
+
+            $course["discount_percent"] = calculateDiscount(
+                $originalPrice,
+                $sellingPrice
+            );
+
+            $course["discount_amount_paise"] =
+                max(0, $originalPrice - $sellingPrice);
+
+            $course["published"] = (int)$course["published"];
         }
 
         unset($course);
@@ -95,37 +175,78 @@ try {
         exit;
     }
 
+    // =========================================
     // READ JSON
+    // =========================================
+
     $data = json_decode(file_get_contents("php://input"), true);
 
     if (!is_array($data)) {
         sendResponse(false, "Invalid JSON data.", [], 400);
     }
 
+    // =========================================
     // CREATE COURSE
+    // =========================================
+
     if ($method === "POST") {
 
         $title = trim($data["title"] ?? "");
         $description = trim($data["description"] ?? "");
-        $price = $data["price"] ?? null;
+
         $level = trim($data["level"] ?? "Beginner");
         $duration = trim($data["duration"] ?? "");
         $thumbnail = trim($data["thumbnail_url"] ?? "");
+
         $published = isset($data["published"])
-            ? (int) $data["published"]
+            ? (int)$data["published"]
             : 0;
+
+        // Selling price
+        if (array_key_exists("price_paise", $data)) {
+            $sellingPrice = validatePaise($data["price_paise"]);
+        } else {
+            $sellingPrice = rupeesToPaise($data["price"] ?? null);
+        }
+
+        // Original price
+        if (array_key_exists("original_price_paise", $data)) {
+            $originalPrice = validatePaise(
+                $data["original_price_paise"]
+            );
+        } elseif (array_key_exists("original_price", $data)) {
+            $originalPrice = rupeesToPaise(
+                $data["original_price"]
+            );
+        } else {
+            // Backward compatibility with old frontend
+            $originalPrice = $sellingPrice;
+        }
 
         if (
             $title === "" ||
-            !is_numeric($price) ||
-            (float) $price < 0
+            $sellingPrice === null ||
+            $originalPrice === null
         ) {
             sendResponse(
                 false,
-                "Valid course title and price are required.",
+                "Valid course title and prices are required.",
                 [],
                 400
             );
+        }
+
+        if ($originalPrice < $sellingPrice) {
+            sendResponse(
+                false,
+                "Original price cannot be less than selling price.",
+                [],
+                400
+            );
+        }
+
+        if (!in_array($published, [0, 1], true)) {
+            $published = 0;
         }
 
         $slug = strtolower($title);
@@ -133,7 +254,12 @@ try {
         $slug = trim($slug, "-");
 
         if ($slug === "") {
-            sendResponse(false, "Could not generate course URL.", [], 400);
+            sendResponse(
+                false,
+                "Could not generate course URL.",
+                [],
+                400
+            );
         }
 
         $check = $pdo->prepare(
@@ -153,47 +279,73 @@ try {
 
         $stmt = $pdo->prepare(
             "INSERT INTO courses
-            (title, slug, description, price_paise, level,
-             duration, thumbnail_url, published)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+            (
+                title,
+                slug,
+                description,
+                price_paise,
+                original_price_paise,
+                level,
+                duration,
+                thumbnail_url,
+                published
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
         );
 
         $stmt->execute([
             $title,
             $slug,
             $description,
-            (int) round((float) $price * 100),
+            $sellingPrice,
+            $originalPrice,
             $level,
             $duration,
             $thumbnail !== "" ? $thumbnail : null,
-            $published ? 1 : 0
+            $published
         ]);
+
+        $courseId = (int)$pdo->lastInsertId();
 
         sendResponse(
             true,
             "Course created successfully.",
             [
-                "course_id" => (int) $pdo->lastInsertId(),
-                "slug" => $slug
+                "course_id" => $courseId,
+                "slug" => $slug,
+                "price_paise" => $sellingPrice,
+                "original_price_paise" => $originalPrice,
+                "discount_percent" => calculateDiscount(
+                    $originalPrice,
+                    $sellingPrice
+                )
             ]
         );
     }
 
+    // =========================================
     // UPDATE COURSE / PUBLISH / UNPUBLISH
+    // =========================================
+
     if ($method === "PUT") {
 
-        $id = (int) ($data["id"] ?? 0);
+        $id = (int)($data["id"] ?? 0);
 
         if ($id < 1) {
-            sendResponse(false, "Valid course ID is required.", [], 400);
+            sendResponse(
+                false,
+                "Valid course ID is required.",
+                [],
+                400
+            );
         }
 
-        // Check course exists
         $check = $pdo->prepare(
             "SELECT * FROM courses WHERE id = ? LIMIT 1"
         );
 
         $check->execute([$id]);
+
         $existing = $check->fetch(PDO::FETCH_ASSOC);
 
         if (!$existing) {
@@ -201,72 +353,115 @@ try {
         }
 
         $title = trim($data["title"] ?? $existing["title"]);
+
         $description = trim(
             $data["description"] ?? $existing["description"]
         );
 
-        $level = trim($data["level"] ?? $existing["level"]);
-        $duration = trim($data["duration"] ?? $existing["duration"]);
+        $level = trim(
+            $data["level"] ?? $existing["level"]
+        );
+
+        $duration = trim(
+            $data["duration"] ?? $existing["duration"]
+        );
 
         $thumbnail = trim(
-            $data["thumbnail_url"] ?? ($existing["thumbnail_url"] ?? "")
+            $data["thumbnail_url"] ??
+            ($existing["thumbnail_url"] ?? "")
         );
 
         $published = isset($data["published"])
-            ? (int) $data["published"]
-            : (int) $existing["published"];
+            ? (int)$data["published"]
+            : (int)$existing["published"];
 
-        // IMPORTANT:
-        // Accept both price and price_paise
+        // Selling price
         if (array_key_exists("price_paise", $data)) {
 
-            $priceInput = $data["price_paise"];
-
-            if (!is_numeric($priceInput) || (float) $priceInput < 0) {
-                sendResponse(false, "Invalid course price.", [], 400);
-            }
-
-            $pricePaise = (int) round((float) $priceInput);
+            $sellingPrice = validatePaise(
+                $data["price_paise"]
+            );
 
         } elseif (array_key_exists("price", $data)) {
 
-            $priceInput = $data["price"];
-
-            if (!is_numeric($priceInput) || (float) $priceInput < 0) {
-                sendResponse(false, "Invalid course price.", [], 400);
-            }
-
-            $pricePaise = (int) round((float) $priceInput * 100);
+            $sellingPrice = rupeesToPaise(
+                $data["price"]
+            );
 
         } else {
 
-            $pricePaise = (int) $existing["price_paise"];
+            $sellingPrice = (int)$existing["price_paise"];
         }
 
-        if ($title === "") {
-            sendResponse(false, "Course title is required.", [], 400);
+        // Original price
+        if (array_key_exists("original_price_paise", $data)) {
+
+            $originalPrice = validatePaise(
+                $data["original_price_paise"]
+            );
+
+        } elseif (array_key_exists("original_price", $data)) {
+
+            $originalPrice = rupeesToPaise(
+                $data["original_price"]
+            );
+
+        } else {
+
+            $originalPrice = $existing["original_price_paise"] !== null
+                ? (int)$existing["original_price_paise"]
+                : (int)$existing["price_paise"];
+        }
+
+        if (
+            $title === "" ||
+            $sellingPrice === null ||
+            $originalPrice === null
+        ) {
+            sendResponse(
+                false,
+                "Valid course title and prices are required.",
+                [],
+                400
+            );
+        }
+
+        if ($originalPrice < $sellingPrice) {
+            sendResponse(
+                false,
+                "Original price cannot be less than selling price.",
+                [],
+                400
+            );
+        }
+
+        if (!in_array($published, [0, 1], true)) {
+            $published = 0;
         }
 
         $stmt = $pdo->prepare(
             "UPDATE courses
-             SET title = ?,
-                 description = ?,
-                 price_paise = ?,
-                 level = ?,
-                 duration = ?,
-                 thumbnail_url = ?,
-                 published = ?
+             SET
+                title = ?,
+                description = ?,
+                price_paise = ?,
+                original_price_paise = ?,
+                level = ?,
+                duration = ?,
+                thumbnail_url = ?,
+                published = ?
              WHERE id = ?"
         );
 
         $stmt->execute([
             $title,
             $description,
-            $pricePaise,
+            $sellingPrice,
+            $originalPrice,
             $level,
             $duration,
             $thumbnail !== "" ? $thumbnail : null,
-            $published ? 1 : 0,
+            $published,
             $id
         ]);
 
@@ -275,19 +470,32 @@ try {
             "Course updated successfully.",
             [
                 "course_id" => $id,
-                "price_paise" => $pricePaise,
-                "published" => $published ? 1 : 0
+                "price_paise" => $sellingPrice,
+                "original_price_paise" => $originalPrice,
+                "discount_percent" => calculateDiscount(
+                    $originalPrice,
+                    $sellingPrice
+                ),
+                "published" => $published
             ]
         );
     }
 
+    // =========================================
     // DELETE OR ARCHIVE COURSE
+    // =========================================
+
     if ($method === "DELETE") {
 
-        $id = (int) ($data["id"] ?? 0);
+        $id = (int)($data["id"] ?? 0);
 
         if ($id < 1) {
-            sendResponse(false, "Valid course ID is required.", [], 400);
+            sendResponse(
+                false,
+                "Valid course ID is required.",
+                [],
+                400
+            );
         }
 
         $check = $pdo->prepare(
@@ -297,6 +505,7 @@ try {
         );
 
         $check->execute([$id, $id]);
+
         $history = $check->fetch(PDO::FETCH_ASSOC);
 
         $exists = $pdo->prepare(
@@ -310,8 +519,8 @@ try {
         }
 
         if (
-            (int) $history["order_count"] > 0 ||
-            (int) $history["enrollment_count"] > 0
+            (int)$history["order_count"] > 0 ||
+            (int)$history["enrollment_count"] > 0
         ) {
 
             $archive = $pdo->prepare(
@@ -350,7 +559,12 @@ try {
         );
     }
 
-    sendResponse(false, "Method not allowed.", [], 405);
+    sendResponse(
+        false,
+        "Method not allowed.",
+        [],
+        405
+    );
 
 } catch (Throwable $e) {
 
@@ -358,7 +572,9 @@ try {
         $pdo->rollBack();
     }
 
-    error_log("Admin courses API error: " . $e->getMessage());
+    error_log(
+        "Admin courses API error: " . $e->getMessage()
+    );
 
     sendResponse(
         false,

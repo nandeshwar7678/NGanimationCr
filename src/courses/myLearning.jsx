@@ -1,7 +1,23 @@
-
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import jsPDF from "jspdf";
+import {
+  GraduationCap,
+  BookOpen,
+  Award,
+  Clock3,
+  ArrowRight,
+  PlayCircle,
+  CheckCircle2,
+  UserRound,
+  LogOut,
+  Sparkles,
+  RefreshCw,
+  LockKeyhole,
+  TrendingUp,
+} from "lucide-react";
+
+import "../styles/my-learning.css";
 
 export default function MyLearning() {
   const navigate = useNavigate();
@@ -11,6 +27,7 @@ export default function MyLearning() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [certificateLoading, setCertificateLoading] = useState("");
+  const [logoutLoading, setLogoutLoading] = useState(false);
 
   useEffect(() => {
     const loadMyLearning = async () => {
@@ -20,6 +37,7 @@ export default function MyLearning() {
 
         const userResponse = await fetch("/api/auth/me.php", {
           credentials: "include",
+          cache: "no-store",
         });
 
         const userData = await userResponse.json();
@@ -55,7 +73,9 @@ export default function MyLearning() {
           enrolledCourses.map(async (course) => {
             try {
               const response = await fetch(
-                `/api/courses/progress.php?slug=${encodeURIComponent(course.slug)}`,
+                `/api/courses/progress.php?slug=${encodeURIComponent(
+                  course.slug
+                )}`,
                 {
                   credentials: "include",
                   cache: "no-store",
@@ -76,7 +96,9 @@ export default function MyLearning() {
               const completedIds = (data.completed_lessons || []).map(Number);
 
               const lessonsResponse = await fetch(
-                `/api/courses/lessons.php?slug=${encodeURIComponent(course.slug)}`,
+                `/api/courses/lessons.php?slug=${encodeURIComponent(
+                  course.slug
+                )}`,
                 {
                   credentials: "include",
                   cache: "no-store",
@@ -141,7 +163,14 @@ export default function MyLearning() {
     (course) => course.totalLessons > 0 && course.progress === 100
   ).length;
 
-  // Download certificate PDF
+  const averageProgress = courses.length
+    ? Math.round(
+        courses.reduce((total, course) => total + (course.progress || 0), 0) /
+          courses.length
+      )
+    : 0;
+
+  // Certificate PDF download
   const downloadCertificate = async (course) => {
     try {
       setCertificateLoading(course.slug);
@@ -265,9 +294,7 @@ export default function MyLearning() {
         align: "center",
       });
 
-      pdf.save(
-        `NGAnimationCR-Certificate-${course.slug}.pdf`
-      );
+      pdf.save(`NGAnimationCR-Certificate-${course.slug}.pdf`);
     } catch (err) {
       console.error(err);
       alert("Certificate download failed. Please try again.");
@@ -278,6 +305,8 @@ export default function MyLearning() {
 
   const handleLogout = async () => {
     try {
+      setLogoutLoading(true);
+
       const response = await fetch("/api/auth/logout.php", {
         method: "POST",
         credentials: "include",
@@ -293,30 +322,49 @@ export default function MyLearning() {
       navigate("/login", { replace: true });
     } catch {
       setError("Unable to logout. Please try again.");
+    } finally {
+      setLogoutLoading(false);
     }
   };
 
+  // Loading screen
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-purple-500 border-t-transparent"></div>
-          <p>Loading your learning dashboard...</p>
+      <div className="learning-state-page">
+        <div className="learning-loading-card">
+          <div className="learning-loader">
+            <span />
+          </div>
+
+          <h2>Preparing your classroom</h2>
+          <p>Loading your courses and learning progress...</p>
         </div>
       </div>
     );
   }
 
+  // Error screen
   if (error) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-slate-950 px-5 text-white">
-        <p className="text-center text-red-300">{error}</p>
-        <button
-          onClick={() => window.location.reload()}
-          className="rounded-lg bg-purple-600 px-6 py-3 font-semibold hover:bg-purple-700"
-        >
-          Try Again
-        </button>
+      <div className="learning-state-page">
+        <div className="learning-error-card">
+          <div className="learning-error-icon">!</div>
+
+          <h2>Something went wrong</h2>
+          <p>{error}</p>
+
+          <button
+            onClick={() => window.location.reload()}
+            className="learning-primary-btn"
+          >
+            <RefreshCw size={17} />
+            Try Again
+          </button>
+
+          <Link to="/courses" className="learning-secondary-link">
+            Browse Courses
+          </Link>
+        </div>
       </div>
     );
   }
@@ -324,199 +372,351 @@ export default function MyLearning() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-slate-950 px-5 py-14 text-white">
-      <div className="mx-auto max-w-7xl">
+    <main className="learning-page">
+      <div className="learning-background-glow learning-glow-left" />
+      <div className="learning-background-glow learning-glow-right" />
 
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-5">
-          <div>
-            <p className="font-semibold uppercase tracking-widest text-purple-400">
-              NGAnimationCR Academy
-            </p>
-            <h1 className="mt-3 text-4xl font-bold">My Learning</h1>
-            <p className="mt-3 text-slate-400">
-              Welcome back, {user.name}!
-            </p>
-            <p className="mt-1 text-sm text-slate-500">{user.email}</p>
-          </div>
+      <div className="learning-container">
+        {/* TOP HEADER */}
 
-         <div className="flex items-center gap-3">
-  <Link
-    to="/profile"
-    className="rounded-lg border border-purple-500 px-5 py-3 font-semibold text-purple-300 transition hover:bg-purple-600 hover:text-white"
-  >
-    👤 My Profile
-  </Link>
+        <header className="learning-topbar">
+          <Link to="/courses" className="learning-brand">
+            <span className="learning-brand-icon">
+              <GraduationCap size={25} />
+            </span>
 
-  <button
-    onClick={handleLogout}
-    className="rounded-lg border border-red-500/50 px-5 py-3 font-semibold text-red-300 transition hover:bg-red-500 hover:text-white"
-  >
-    Logout
-  </button>
-</div>
-        </div>
-
-        <div className="mb-10 grid gap-5 sm:grid-cols-3">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-            <p className="text-sm text-slate-400">My Courses</p>
-            <h2 className="mt-3 text-3xl font-bold text-purple-400">
-              {courses.length}
-            </h2>
-          </div>
-
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-            <p className="text-sm text-slate-400">Completed Courses</p>
-            <h2 className="mt-3 text-3xl font-bold text-green-400">
-              {completedCourses}
-            </h2>
-          </div>
-
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-            <p className="text-sm text-slate-400">Learning Status</p>
-            <h2 className="mt-3 text-xl font-bold text-purple-400">
-              {courses.length > 0
-                ? completedCourses === courses.length
-                  ? "All Courses Completed"
-                  : "Learning Active"
-                : "Ready to Start"}
-            </h2>
-          </div>
-        </div>
-
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold">My Purchased Courses</h2>
-            <p className="mt-2 text-sm text-slate-400">
-              Access all your enrolled courses from here.
-            </p>
-          </div>
-
-          <Link
-            to="/courses"
-            className="rounded-lg bg-purple-600 px-5 py-3 font-semibold transition hover:bg-purple-700"
-          >
-            Explore Courses
+            <span>
+              <strong>NGAnimationCR</strong>
+              <small>ACADEMY</small>
+            </span>
           </Link>
-        </div>
 
-        {courses.length > 0 ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {courses.map((course) => {
-              const isCompleted =
-                course.totalLessons > 0 && course.progress === 100;
+          <div className="learning-top-actions">
+            <Link to="/courses" className="learning-top-link">
+              Explore Courses
+            </Link>
 
-              return (
-                <div
-                  key={course.id}
-                  className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 transition hover:-translate-y-1 hover:border-purple-500/50"
-                >
-                  {course.thumbnail_url ? (
-                    <img
-                      src={course.thumbnail_url}
-                      alt={course.title}
-                      className="h-48 w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-48 items-center justify-center bg-gradient-to-br from-purple-700 to-slate-900 text-6xl">
-                      🎓
-                    </div>
-                  )}
+            <Link to="/profile" className="learning-profile-button">
+              <UserRound size={17} />
+              <span>My Profile</span>
+            </Link>
 
-                  <div className="p-6">
-                    <div className="mb-4 flex flex-wrap items-center gap-2">
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                          isCompleted
-                            ? "bg-green-500/10 text-green-400"
-                            : "bg-green-500/10 text-green-400"
-                        }`}
-                      >
-                        {isCompleted ? "✓ Completed" : "Enrolled"}
+            <button
+              onClick={handleLogout}
+              disabled={logoutLoading}
+              className="learning-logout-button"
+            >
+              <LogOut size={17} />
+              <span>{logoutLoading ? "Logging out..." : "Logout"}</span>
+            </button>
+          </div>
+        </header>
+
+        {/* WELCOME HERO */}
+
+        <section className="learning-hero">
+          <div className="learning-hero-content">
+            <div className="learning-hero-label">
+              <Sparkles size={15} />
+              YOUR PERSONAL LEARNING SPACE
+            </div>
+
+            <h1>
+              Welcome back,
+              <span> {user.name?.split(" ")[0] || "Learner"}!</span>
+            </h1>
+
+            <p>
+              Every lesson takes you one step closer to your goals. Keep
+              learning, keep creating and make progress today.
+            </p>
+
+            <div className="learning-user-email">
+              <UserRound size={15} />
+              {user.email}
+            </div>
+          </div>
+
+          <div className="learning-hero-art">
+            <div className="learning-art-orbit learning-orbit-one" />
+            <div className="learning-art-orbit learning-orbit-two" />
+
+            <div className="learning-art-icon">
+              <GraduationCap size={72} strokeWidth={1.4} />
+            </div>
+
+            <div className="learning-art-spark learning-spark-one">
+              ✦
+            </div>
+
+            <div className="learning-art-spark learning-spark-two">
+              ✧
+            </div>
+
+            <div className="learning-art-caption">
+              <Sparkles size={14} />
+              Learn something new
+            </div>
+          </div>
+        </section>
+
+        {/* STATISTICS */}
+
+        <section className="learning-stats">
+          <div className="learning-stat-card">
+            <div className="learning-stat-icon purple">
+              <BookOpen size={23} />
+            </div>
+
+            <div>
+              <p>My Courses</p>
+              <h2>{courses.length}</h2>
+              <span>Purchased courses</span>
+            </div>
+          </div>
+
+          <div className="learning-stat-card">
+            <div className="learning-stat-icon green">
+              <Award size={23} />
+            </div>
+
+            <div>
+              <p>Completed Courses</p>
+              <h2>{completedCourses}</h2>
+              <span>Courses finished</span>
+            </div>
+          </div>
+
+          <div className="learning-stat-card">
+            <div className="learning-stat-icon blue">
+              <TrendingUp size={23} />
+            </div>
+
+            <div>
+              <p>Overall Progress</p>
+              <h2>{averageProgress}%</h2>
+              <span>Average course progress</span>
+            </div>
+          </div>
+        </section>
+
+        {/* COURSE SECTION */}
+
+        <section className="learning-courses-section">
+          <div className="learning-section-heading">
+            <div>
+              <span className="learning-section-eyebrow">
+                YOUR CLASSROOM
+              </span>
+
+              <h2>My Learning</h2>
+
+              <p>
+                Pick up where you left off and continue your learning journey.
+              </p>
+            </div>
+
+            <Link to="/courses" className="learning-explore-btn">
+              Explore More Courses
+              <ArrowRight size={17} />
+            </Link>
+          </div>
+
+          {courses.length > 0 ? (
+            <div className="learning-course-grid">
+              {courses.map((course) => {
+                const isCompleted =
+                  course.totalLessons > 0 && course.progress === 100;
+
+                const progress = Math.min(
+                  100,
+                  Math.max(0, Number(course.progress) || 0)
+                );
+
+                return (
+                  <article
+                    key={course.id}
+                    className="learning-course-card"
+                  >
+                    {/* THUMBNAIL */}
+
+                    <div className="learning-course-image">
+                      {course.thumbnail_url ? (
+                        <img
+                          src={course.thumbnail_url}
+                          alt={course.title}
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="learning-course-placeholder">
+                          <GraduationCap size={54} />
+                          <span>NGAnimationCR Academy</span>
+                        </div>
+                      )}
+
+                      <div className="learning-image-overlay" />
+
+                      <span className="learning-purchased-badge">
+                        <LockKeyhole size={12} />
+                        Purchased
                       </span>
 
-                      {course.level && (
-                        <span className="rounded-full bg-purple-500/10 px-3 py-1 text-xs text-purple-300">
-                          {course.level}
+                      {isCompleted && (
+                        <span className="learning-completed-badge">
+                          <CheckCircle2 size={13} />
+                          Completed
                         </span>
                       )}
                     </div>
 
-                    <h3 className="text-xl font-bold">{course.title}</h3>
+                    {/* COURSE DETAILS */}
 
-                    <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-400">
-                      {course.description || "Start learning this course today."}
-                    </p>
+                    <div className="learning-course-content">
+                      <div className="learning-course-meta">
+                        <span
+                          className={
+                            isCompleted
+                              ? "learning-status completed"
+                              : "learning-status enrolled"
+                          }
+                        >
+                          {isCompleted ? "Completed" : "In Progress"}
+                        </span>
 
-                    <div className="mt-6">
-                      <div className="mb-2 flex items-center justify-between text-sm">
-                        <span className="text-slate-400">Course Progress</span>
-                        <span className="font-bold text-purple-400">
-                          {course.progress}%
+                        {course.level && (
+                          <span className="learning-level">
+                            {course.level}
+                          </span>
+                        )}
+                      </div>
+
+                      <h3>{course.title}</h3>
+
+                      <p className="learning-course-description">
+                        {course.description ||
+                          "Start learning this course and build your skills."}
+                      </p>
+
+                      {/* PROGRESS */}
+
+                      <div className="learning-progress-area">
+                        <div className="learning-progress-heading">
+                          <span>Course Progress</span>
+                          <strong>{progress}%</strong>
+                        </div>
+
+                        <div className="learning-progress-track">
+                          <div
+                            className={`learning-progress-fill ${
+                              isCompleted ? "is-complete" : ""
+                            }`}
+                            style={{ width: `${progress}%` }}
+                          />
+                        </div>
+
+                        <div className="learning-progress-footer">
+                          <span>
+                            {course.completedCount} of {course.totalLessons}{" "}
+                            lessons completed
+                          </span>
+
+                          {isCompleted && (
+                            <span className="learning-finished-label">
+                              <CheckCircle2 size={13} />
+                              Finished
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* COURSE FOOTER */}
+
+                      <div className="learning-course-footer">
+                        <span>
+                          <Clock3 size={15} />
+                          {course.duration || "Self-paced"}
+                        </span>
+
+                        <span>
+                          <BookOpen size={15} />
+                          {course.totalLessons} Lessons
                         </span>
                       </div>
 
-                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
-                        <div
-                          className="h-full rounded-full bg-purple-500 transition-all duration-500"
-                          style={{ width: `${course.progress}%` }}
-                        />
-                      </div>
+                      {/* ACTION */}
 
-                      <p className="mt-2 text-xs text-slate-500">
-                        {course.completedCount} of {course.totalLessons} lessons completed
-                      </p>
-                    </div>
-
-                    <div className="mt-5 flex items-center justify-between text-sm text-slate-400">
-                      <span>⏱ {course.duration || "Self-paced"}</span>
-                      <span className="text-green-400">✓ Purchased</span>
-                    </div>
-
-                    <Link
-                      to={`/learn/${course.slug}`}
-                      className="mt-6 block rounded-lg bg-purple-600 px-5 py-3 text-center font-semibold transition hover:bg-purple-700"
-                    >
-                      {isCompleted
-                        ? "Review Course →"
-                        : course.progress > 0
-                          ? "Continue Learning →"
-                          : "Start Learning →"}
-                    </Link>
-
-                    {isCompleted && (
-                      <button
-                        onClick={() => downloadCertificate(course)}
-                        disabled={certificateLoading === course.slug}
-                        className="mt-3 w-full rounded-lg border border-green-500 px-5 py-3 font-semibold text-green-400 transition hover:bg-green-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                      <Link
+                        to={`/learn/${course.slug}`}
+                        className="learning-continue-btn"
                       >
-                        {certificateLoading === course.slug
-                          ? "Generating Certificate..."
-                          : "🏆 Download Certificate"}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+                        <PlayCircle size={18} />
+
+                        {isCompleted
+                          ? "Review Course"
+                          : progress > 0
+                            ? "Continue Learning"
+                            : "Start Learning"}
+
+                        <ArrowRight size={17} />
+                      </Link>
+
+                      {isCompleted && (
+                        <button
+                          onClick={() => downloadCertificate(course)}
+                          disabled={certificateLoading === course.slug}
+                          className="learning-certificate-btn"
+                        >
+                          <Award size={17} />
+
+                          {certificateLoading === course.slug
+                            ? "Generating Certificate..."
+                            : "Download Certificate"}
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="learning-empty-state">
+              <div className="learning-empty-icon">
+                <GraduationCap size={48} />
+              </div>
+
+              <span className="learning-section-eyebrow">
+                YOUR JOURNEY STARTS HERE
+              </span>
+
+              <h3>No courses enrolled yet</h3>
+
+              <p>
+                You haven't purchased any courses yet. Explore our academy
+                and choose a course to start learning.
+              </p>
+
+              <Link to="/courses" className="learning-primary-btn">
+                Browse Courses
+                <ArrowRight size={17} />
+              </Link>
+            </div>
+          )}
+        </section>
+
+        {/* BOTTOM MOTIVATION */}
+
+        <footer className="learning-footer">
+          <div>
+            <Sparkles size={16} />
+            <span>Keep learning. Keep creating. Keep growing.</span>
           </div>
-        ) : (
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-10 text-center">
-            <div className="text-5xl">🎓</div>
-            <h3 className="mt-5 text-xl font-bold">
-              Your Learning Journey Starts Here
-            </h3>
-            <p className="mt-3 text-sm text-slate-400">
-              You haven't enrolled in any courses yet. Explore our courses and start learning.
-            </p>
-            <Link
-              to="/courses"
-              className="mt-6 inline-block rounded-lg bg-purple-600 px-6 py-3 font-semibold hover:bg-purple-700"
-            >
-              Browse Courses
-            </Link>
-          </div>
-        )}
+
+          <Link to="/courses">
+            Discover your next skill
+            <ArrowRight size={15} />
+          </Link>
+        </footer>
       </div>
-    </div>
+    </main>
   );
 }

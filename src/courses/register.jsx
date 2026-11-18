@@ -1,6 +1,18 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import {
+  UserRound,
+  Mail,
+  LockKeyhole,
+  Eye,
+  EyeOff,
+  GraduationCap,
+  Sparkles,
+  ArrowLeft,
+  CheckCircle2,
+} from "lucide-react";
+
+import "../styles/register.css";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -15,12 +27,15 @@ export default function Register() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleChange = (e) => {
     setForm({
       ...form,
       [e.target.name]: e.target.value,
     });
+
     setError("");
     setSuccess("");
   };
@@ -54,18 +69,21 @@ export default function Register() {
     setLoading(true);
 
     try {
-      const response = await fetch("https://aicloudetools.com/api/auth/register.php", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          name: form.name.trim(),
-          email: form.email.trim(),
-          password: form.password,
-        }),
-      });
+      const response = await fetch(
+        "https://aicloudetools.com/api/auth/register.php",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({
+            name: form.name.trim(),
+            email: form.email.trim(),
+            password: form.password,
+          }),
+        }
+      );
 
       const data = await response.json();
 
@@ -86,7 +104,6 @@ export default function Register() {
       setTimeout(() => {
         navigate("/login");
       }, 1500);
-
     } catch (err) {
       setError("Unable to connect to server. Please try again.");
     } finally {
@@ -95,139 +112,262 @@ export default function Register() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950 px-5 py-16 text-white">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-slate-900 p-8 shadow-2xl">
-        <div className="mb-8 text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-purple-400">
-            NGAnimationCR Academy
-          </p>
+    <main className="register-page">
+      <div className="register-glow register-glow-one" />
+      <div className="register-glow register-glow-two" />
 
-          <h1 className="mt-4 text-3xl font-bold">
-            Create Your Account
-          </h1>
+      <div className="register-layout">
+        {/* LEFT SHOWCASE */}
 
-          <p className="mt-3 text-sm text-slate-400">
-            Register to start your learning journey.
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label htmlFor="name" className="mb-2 block text-sm font-medium">
-              Full Name
-            </label>
-
-            <input
-              id="name"
-              name="name"
-              type="text"
-              autoComplete="name"
-              value={form.name}
-              onChange={handleChange}
-              placeholder="Enter your full name"
-              required
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 outline-none transition focus:border-purple-500"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="email" className="mb-2 block text-sm font-medium">
-              Email Address
-            </label>
-
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              value={form.email}
-              onChange={handleChange}
-              placeholder="you@example.com"
-              required
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 outline-none transition focus:border-purple-500"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="password" className="mb-2 block text-sm font-medium">
-              Password
-            </label>
-
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              value={form.password}
-              onChange={handleChange}
-              placeholder="Minimum 8 characters"
-              minLength={8}
-              required
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 outline-none transition focus:border-purple-500"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="confirmPassword" className="mb-2 block text-sm font-medium">
-              Confirm Password
-            </label>
-
-            <input
-              id="confirmPassword"
-              name="confirmPassword"
-              type="password"
-              autoComplete="new-password"
-              value={form.confirmPassword}
-              onChange={handleChange}
-              placeholder="Enter password again"
-              required
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 outline-none transition focus:border-purple-500"
-            />
-          </div>
-
-          {error && (
-            <p
-              role="alert"
-              className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200"
-            >
-              {error}
-            </p>
-          )}
-
-          {success && (
-            <p
-              role="status"
-              className="rounded-lg border border-green-500/30 bg-green-500/10 p-3 text-sm text-green-200"
-            >
-              {success}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-lg bg-purple-600 py-3 font-semibold transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {loading ? "Creating Account..." : "Create Account"}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-slate-400">
-          Already have an account?{" "}
-          <Link
-            to="/login"
-            className="font-semibold text-purple-400 hover:text-purple-300"
-          >
-            Login
+        <section className="register-showcase">
+          <Link to="/courses" className="register-back-link">
+            <ArrowLeft size={17} />
+            Back to courses
           </Link>
-        </p>
 
-        <p className="mt-4 text-center text-sm text-slate-400">
-          <Link to="/courses" className="hover:text-white">
-            ← Browse Courses
-          </Link>
-        </p>
+          <div className="register-showcase-content">
+            <div className="register-brand-icon">
+              <GraduationCap size={35} />
+            </div>
+
+            <span className="register-eyebrow">
+              NGANIMATIONCR ACADEMY
+            </span>
+
+            <h1>
+              Start your
+              <span> creative journey.</span>
+            </h1>
+
+            <p>
+              Join our learning community and explore AI, animation and
+              content creation through practical, skill-focused courses.
+            </p>
+
+            <div className="register-feature-list">
+              <div>
+                <span><CheckCircle2 size={17} /></span>
+                Learn new creative skills
+              </div>
+
+              <div>
+                <span><CheckCircle2 size={17} /></span>
+                Access your courses anytime
+              </div>
+
+              <div>
+                <span><CheckCircle2 size={17} /></span>
+                Learn at your own pace
+              </div>
+            </div>
+          </div>
+
+          <div className="register-showcase-footer">
+            <Sparkles size={16} />
+            <span>Learn. Create. Grow.</span>
+          </div>
+        </section>
+
+        {/* REGISTRATION FORM */}
+
+        <section className="register-form-section">
+          <div className="register-card">
+            <div className="register-mobile-brand">
+              <div className="register-brand-icon">
+                <GraduationCap size={27} />
+              </div>
+
+              <span>NGAnimationCR Academy</span>
+            </div>
+
+            <div className="register-heading">
+              <span className="register-welcome-label">
+                JOIN OUR ACADEMY
+              </span>
+
+              <h2>Create your account</h2>
+
+              <p>
+                Fill in your details to get started.
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="register-form">
+              {/* FULL NAME */}
+
+              <div className="register-field">
+                <label htmlFor="name">Full name</label>
+
+                <div className="register-input-wrap">
+                  <UserRound size={19} />
+
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    value={form.name}
+                    onChange={handleChange}
+                    placeholder="Enter your full name"
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* EMAIL */}
+
+              <div className="register-field">
+                <label htmlFor="email">Email address</label>
+
+                <div className="register-input-wrap">
+                  <Mail size={19} />
+
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    placeholder="you@example.com"
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* PASSWORD */}
+
+              <div className="register-field">
+                <label htmlFor="password">Password</label>
+
+                <div className="register-input-wrap">
+                  <LockKeyhole size={19} />
+
+                  <input
+                    id="password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    value={form.password}
+                    onChange={handleChange}
+                    placeholder="Minimum 8 characters"
+                    minLength={8}
+                    required
+                  />
+
+                  <button
+                    type="button"
+                    className="register-password-toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? (
+                      <EyeOff size={19} />
+                    ) : (
+                      <Eye size={19} />
+                    )}
+                  </button>
+                </div>
+
+                <span className="register-field-hint">
+                  Use at least 8 characters.
+                </span>
+              </div>
+
+              {/* CONFIRM PASSWORD */}
+
+              <div className="register-field">
+                <label htmlFor="confirmPassword">
+                  Confirm password
+                </label>
+
+                <div className="register-input-wrap">
+                  <LockKeyhole size={19} />
+
+                  <input
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    value={form.confirmPassword}
+                    onChange={handleChange}
+                    placeholder="Enter password again"
+                    required
+                  />
+
+                  <button
+                    type="button"
+                    className="register-password-toggle"
+                    onClick={() =>
+                      setShowConfirmPassword(!showConfirmPassword)
+                    }
+                    aria-label={
+                      showConfirmPassword ? "Hide password" : "Show password"
+                    }
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff size={19} />
+                    ) : (
+                      <Eye size={19} />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* ERROR MESSAGE */}
+
+              {error && (
+                <div className="register-error" role="alert">
+                  {error}
+                </div>
+              )}
+
+              {/* SUCCESS MESSAGE */}
+
+              {success && (
+                <div className="register-success" role="status">
+                  <CheckCircle2 size={17} />
+                  <span>{success}</span>
+                </div>
+              )}
+
+              {/* SUBMIT */}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="register-submit-btn"
+              >
+                {loading ? (
+                  <>
+                    <span className="register-spinner" />
+                    Creating account...
+                  </>
+                ) : (
+                  <>
+                    Create Account
+                    <span>→</span>
+                  </>
+                )}
+              </button>
+            </form>
+
+            <div className="register-login-text">
+              Already have an account?
+              <Link to="/login">Sign in</Link>
+            </div>
+
+            <div className="register-security-note">
+              <LockKeyhole size={14} />
+              <span>Your account details are securely submitted.</span>
+            </div>
+          </div>
+
+          <p className="register-copyright">
+            © {new Date().getFullYear()} NGAnimationCR Academy. All rights reserved.
+          </p>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }
