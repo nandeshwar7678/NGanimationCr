@@ -967,7 +967,7 @@ export default function AdminCourses() {
 
         .ac-coupon-empty {
           text-align: center;
-          padding: 35px 15px;
+          padding: 15px 15px;
           color: #9da3b8;
           border: 1px dashed rgba(255,255,255,.13);
           border-radius: 12px;

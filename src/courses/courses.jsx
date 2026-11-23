@@ -23,6 +23,12 @@ const courseIcons = {
   "instagram-reels-creation": "📱",
 };
 
+
+const courseImages = {
+  "ai-video-creation": "/courses/AI_course.png",
+};
+
+
 const courseCategories = {
   "ai-video-creation": "Artificial Intelligence",
   "ai-animation-masterclass": "Animation",
@@ -63,10 +69,10 @@ const getCoursePricing = (course) => {
 
   const discountPercent = hasDiscount
     ? Math.round(
-        ((originalPricePaise - sellingPricePaise) /
-          originalPricePaise) *
-          100
-      )
+      ((originalPricePaise - sellingPricePaise) /
+        originalPricePaise) *
+      100
+    )
     : 0;
 
   const savingsPaise = hasDiscount
@@ -324,9 +330,8 @@ export default function Courses() {
                   type="button"
                   key={category}
                   onClick={() => setActiveCategory(category)}
-                  className={`courses-category-btn ${
-                    activeCategory === category ? "active" : ""
-                  }`}
+                  className={`courses-category-btn ${activeCategory === category ? "active" : ""
+                    }`}
                 >
                   {category}
                 </button>
@@ -434,22 +439,18 @@ export default function Courses() {
 
                         {/* CARD IMAGE */}
 
+
                         <div className="course-image-wrapper">
 
-                          {course.thumbnail_url ? (
-                            <img
-                              src={course.thumbnail_url}
-                              alt={course.title}
-                              className="course-card-image"
-                              loading="lazy"
-                            />
-                          ) : (
-                            <div className="course-image-placeholder">
-                              <span>
-                                {courseIcons[course.slug] || "🎓"}
-                              </span>
-                            </div>
-                          )}
+                          <img
+                            src={courseImages[course.slug] || course.thumbnail_url || ""}
+                            alt={course.title}
+                            className="course-card-image"
+                            loading="lazy"
+                            onError={(e) => {
+                              e.currentTarget.style.display = "none";
+                            }}
+                          />
 
                           <div className="course-image-overlay" />
 
@@ -475,6 +476,7 @@ export default function Courses() {
                           </div>
 
                         </div>
+
 
                         {/* CARD CONTENT */}
 

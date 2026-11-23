@@ -325,7 +325,7 @@
 ========================================= */
 
 .courses-catalog {
-  padding: 05px 0 110px;
+  padding: 05px 0 50px;
   background:
     radial-gradient(
       ellipse at 50% 0%,
@@ -1096,10 +1096,10 @@
     padding: 0 18px;
   }
 
-  .courses-hero {
-    min-height: auto;
-    padding: 85px 20px 55px;
-  }
+ .courses-hero {
+  min-height: auto;
+  padding: 35px 20px 45px;
+}
 
   .courses-hero-decoration {
     top: 35px;
@@ -1156,9 +1156,9 @@
     height: 27px;
   }
 
-  .courses-catalog {
-    padding: 65px 0 75px;
-  }
+  /* .courses-catalog {
+  padding: 35px 0 75px;
+} */
 
   .courses-section-heading {
     align-items: flex-start;
@@ -1220,7 +1220,7 @@
   }
 
   .courses-bottom-cta {
-    padding-bottom: 65px;
+    padding-bottom: 25px;
   }
 
   .courses-cta-inner {
