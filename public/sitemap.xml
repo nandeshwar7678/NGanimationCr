@@ -1,8 +1,6 @@
 
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-  <!-- Main Website -->
   <url>
     <loc>https://aicloudetools.com/</loc>
   </url>
@@ -24,23 +22,10 @@
   <url>
     <loc>https://aicloudetools.com/contact</loc>
   </url>
-
-  <!-- NGAnimationCR Academy -->
   <url>
     <loc>https://aicloudetools.com/courses</loc>
   </url>
-
-  <!-- Individual Courses -->
   <url>
-    <loc>https://aicloudetools.com/courses/ai-video-creation</loc>
+    <loc>https://aicloudetools.com/courses/complete-ai-content-creation-course-hindi</loc>
   </url>
-
-  <url>
-    <loc>https://aicloudetools.com/courses/ai-animation-masterclass</loc>
-  </url>
-
-  <url>
-    <loc>https://aicloudetools.com/courses/instagram-reels-creation</loc>
-  </url>
-
 </urlset>

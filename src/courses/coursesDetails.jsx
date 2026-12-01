@@ -172,7 +172,16 @@ const setCanonicalURL = (url) => {
 };
 
 export default function CourseDetails() {
-  const { slug } = useParams();
+  const { slug: routeSlug } = useParams();
+
+  // Support the short course URL while keeping the original backend slug.
+  const isShortCourseURL =
+    window.location.pathname.replace(/\/+$/, "") === "/course/AIvideo";
+
+  const slug = isShortCourseURL
+    ? "complete-ai-content-creation-course-hindi"
+    : routeSlug;
+
   const navigate = useNavigate();
 
   const [course, setCourse] = useState(null);
@@ -219,9 +228,10 @@ export default function CourseDetails() {
         "Explore online creative courses at NGAnimationCR Academy.",
     };
 
-    const pageUrl = `https://aicloudetools.com/courses/${encodeURIComponent(
-      slug
-    )}`;
+    const pageUrl =
+      slug === "complete-ai-content-creation-course-hindi"
+        ? "https://aicloudetools.com/course/AIvideo"
+        : `https://aicloudetools.com/courses/${encodeURIComponent(slug)}`;
 
     const imageUrl = course.thumbnail_url
       ? new URL(course.thumbnail_url, window.location.origin).href

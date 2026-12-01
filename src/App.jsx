@@ -72,6 +72,9 @@ export default function App() {
           <Route path="/courses" element={<Courses />} />
           <Route path="/courses/:slug" element={<CourseDetails />} />
 
+          {/* Short Course URL */}
+          <Route path="/course/AIvideo" element={<CourseDetails />} />
+
           {/* Authentication */}
           <Route path="/register" element={<Register />} />
           <Route path="/login" element={<Login />} />
