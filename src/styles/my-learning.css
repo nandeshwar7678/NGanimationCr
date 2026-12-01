@@ -1,3 +1,4 @@
+
 /* =========================================
    NGANIMATIONCR ACADEMY
    PREMIUM MY LEARNING DASHBOARD
@@ -761,48 +762,110 @@
 }
 
 /* =========================================
-   EMPTY STATE
+   EMPTY STATE - PREMIUM HORIZONTAL STRIP
 ========================================= */
 
 .learning-empty-state {
-  display: flex;
-  flex-direction: column;
+  width: 100%;
+  min-height: 145px;
+  box-sizing: border-box;
+
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icon eyebrow button"
+    "icon title button"
+    "icon desc button";
+
   align-items: center;
-  justify-content: center;
-  padding: 65px 25px;
-  border: 1px dashed rgba(139, 112, 255, 0.3);
-  border-radius: 20px;
-  background: rgba(17, 22, 43, 0.7);
-  text-align: center;
+  justify-items: start;
+  column-gap: 22px;
+  row-gap: 3px;
+
+  padding: 22px 32px;
+
+  border: 1px solid rgba(139, 112, 255, 0.3);
+  border-radius: 17px;
+
+  background:
+    radial-gradient(
+      circle at 5% 50%,
+      rgba(139, 112, 255, 0.13),
+      transparent 35%
+    ),
+    linear-gradient(
+      110deg,
+      rgba(20, 25, 49, 0.98),
+      rgba(15, 19, 39, 0.98)
+    );
+
+  text-align: left;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.13);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.learning-empty-state:hover {
+  border-color: rgba(139, 112, 255, 0.55);
 }
 
 .learning-empty-icon {
-  width: 90px;
-  height: 90px;
+  grid-area: icon;
+
+  width: 66px;
+  height: 66px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 25px;
-  border: 1px solid rgba(139, 112, 255, 0.25);
-  border-radius: 27px;
-  background: rgba(139, 112, 255, 0.12);
+
+  margin: 0;
+
+  border: 1px solid rgba(139, 112, 255, 0.28);
+  border-radius: 19px;
+
+  background: rgba(139, 112, 255, 0.13);
   color: #b5a3ff;
 }
 
+.learning-empty-state .learning-section-eyebrow {
+  grid-area: eyebrow;
+  align-self: end;
+  margin: 0;
+}
+
 .learning-empty-state h3 {
-  margin: 12px 0 8px;
+  grid-area: title;
+  align-self: center;
+
+  margin: 0;
   color: #fff;
-  font-size: 23px;
+  font-size: 21px;
   font-weight: 800;
+  line-height: 1.35;
 }
 
 .learning-empty-state > p {
-  max-width: 440px;
+  grid-area: desc;
+  align-self: start;
+
+  max-width: 100%;
   margin: 0;
+
   color: #9299b5;
   font-size: 12px;
-  line-height: 1.8;
+  line-height: 1.6;
 }
+
+.learning-empty-state .learning-primary-btn {
+  grid-area: button;
+  margin: 0;
+  white-space: nowrap;
+  min-height: 45px;
+  padding: 0 19px;
+}
+
+/* =========================================
+   PRIMARY BUTTON
+========================================= */
 
 .learning-primary-btn {
   min-height: 45px;
@@ -1094,6 +1157,48 @@
     min-height: 0;
   }
 
+  /* EMPTY STATE MOBILE */
+
+  .learning-empty-state {
+    min-height: auto;
+
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "icon"
+      "eyebrow"
+      "title"
+      "desc"
+      "button";
+
+    justify-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    padding: 28px 18px;
+    text-align: center;
+  }
+
+  .learning-empty-icon {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 5px;
+  }
+
+  .learning-empty-state h3 {
+    font-size: 21px;
+  }
+
+  .learning-empty-state > p {
+    max-width: 360px;
+    font-size: 12px;
+  }
+
+  .learning-empty-state .learning-primary-btn {
+    width: 100%;
+    max-width: 220px;
+    margin-top: 7px;
+  }
+
   .learning-footer {
     align-items: flex-start;
     flex-direction: column;
@@ -1101,6 +1206,10 @@
     margin-top: 30px;
   }
 }
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
 
 @media (max-width: 380px) {
   .learning-page {
