@@ -1,8 +1,10 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   UserRound,
   Mail,
+  Phone,
   LockKeyhole,
   Eye,
   EyeOff,
@@ -20,6 +22,7 @@ export default function Register() {
   const [form, setForm] = useState({
     name: "",
     email: "",
+    phone: "",
     password: "",
     confirmPassword: "",
   });
@@ -31,10 +34,15 @@ export default function Register() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]:
+        name === "phone"
+          ? value.replace(/\D/g, "").slice(0, 10)
+          : value,
+    }));
 
     setError("");
     setSuccess("");
@@ -49,10 +57,16 @@ export default function Register() {
     if (
       !form.name.trim() ||
       !form.email.trim() ||
+      !form.phone.trim() ||
       !form.password ||
       !form.confirmPassword
     ) {
       setError("Please fill in all fields.");
+      return;
+    }
+
+    if (!/^[0-9]{10}$/.test(form.phone)) {
+      setError("Please enter a valid 10-digit mobile number.");
       return;
     }
 
@@ -80,6 +94,7 @@ export default function Register() {
           body: JSON.stringify({
             name: form.name.trim(),
             email: form.email.trim(),
+            phone: form.phone,
             password: form.password,
           }),
         }
@@ -97,6 +112,7 @@ export default function Register() {
       setForm({
         name: "",
         email: "",
+        phone: "",
         password: "",
         confirmPassword: "",
       });
@@ -117,6 +133,7 @@ export default function Register() {
       <div className="register-glow register-glow-two" />
 
       <div className="register-layout">
+
         {/* LEFT SHOWCASE */}
 
         <section className="register-showcase">
@@ -172,6 +189,7 @@ export default function Register() {
 
         <section className="register-form-section">
           <div className="register-card">
+
             <div className="register-mobile-brand">
               <div className="register-brand-icon">
                 <GraduationCap size={27} />
@@ -193,6 +211,7 @@ export default function Register() {
             </div>
 
             <form onSubmit={handleSubmit} className="register-form">
+
               {/* FULL NAME */}
 
               <div className="register-field">
@@ -235,6 +254,36 @@ export default function Register() {
                 </div>
               </div>
 
+              {/* MOBILE NUMBER */}
+
+              <div className="register-field">
+                <label htmlFor="phone">Mobile number</label>
+
+                <div className="register-input-wrap">
+                  <Phone size={19} />
+
+                  <span className="register-country-code">+91</span>
+
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel-national"
+                    value={form.phone}
+                    onChange={handleChange}
+                    placeholder="Enter 10-digit mobile number"
+                    maxLength={10}
+                    pattern="[0-9]{10}"
+                    required
+                  />
+                </div>
+
+                <span className="register-field-hint">
+                  Enter your 10-digit mobile number.
+                </span>
+              </div>
+
               {/* PASSWORD */}
 
               <div className="register-field">
@@ -259,7 +308,9 @@ export default function Register() {
                     type="button"
                     className="register-password-toggle"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                   >
                     {showPassword ? (
                       <EyeOff size={19} />
@@ -350,6 +401,7 @@ export default function Register() {
                   </>
                 )}
               </button>
+
             </form>
 
             <div className="register-login-text">
@@ -361,6 +413,7 @@ export default function Register() {
               <LockKeyhole size={14} />
               <span>Your account details are securely submitted.</span>
             </div>
+
           </div>
 
           <p className="register-copyright">
