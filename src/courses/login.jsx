@@ -1,10 +1,11 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Eye,
   EyeOff,
   LockKeyhole,
-  Mail,
+  UserRound,
   Sparkles,
   GraduationCap,
   ArrowLeft,
@@ -16,7 +17,7 @@ export default function Login() {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
-    email: "",
+    identifier: "",
     password: "",
   });
 
@@ -29,6 +30,7 @@ export default function Login() {
       ...form,
       [e.target.name]: e.target.value,
     });
+
     setError("");
   };
 
@@ -36,8 +38,10 @@ export default function Login() {
     e.preventDefault();
     setError("");
 
-    if (!form.email.trim() || !form.password) {
-      setError("Please enter your email and password.");
+    const identifier = form.identifier.trim();
+
+    if (!identifier || !form.password) {
+      setError("Please enter your email/mobile number and password.");
       return;
     }
 
@@ -51,7 +55,8 @@ export default function Login() {
         },
         credentials: "include",
         body: JSON.stringify({
-          email: form.email.trim(),
+          email: identifier,
+          identifier: identifier,
           password: form.password,
         }),
       });
@@ -59,7 +64,7 @@ export default function Login() {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        setError(data.message || "Invalid email or password.");
+        setError(data.message || "Invalid email/mobile number or password.");
         return;
       }
 
@@ -77,7 +82,9 @@ export default function Login() {
       <div className="login-glow login-glow-two" />
 
       <div className="login-layout">
-        {/* Left information panel */}
+
+        {/* LEFT INFORMATION PANEL */}
+
         <section className="login-showcase">
           <Link to="/courses" className="login-back-link">
             <ArrowLeft size={17} />
@@ -109,10 +116,12 @@ export default function Login() {
                 <span className="login-feature-check">✓</span>
                 Learn at your own pace
               </div>
+
               <div>
                 <span className="login-feature-check">✓</span>
                 Access your enrolled courses
               </div>
+
               <div>
                 <span className="login-feature-check">✓</span>
                 Build real creative skills
@@ -126,42 +135,58 @@ export default function Login() {
           </div>
         </section>
 
-        {/* Login form */}
+        {/* LOGIN FORM */}
+
         <section className="login-form-section">
           <div className="login-card">
+
             <div className="login-mobile-brand">
               <div className="login-brand-icon">
                 <GraduationCap size={28} />
               </div>
+
               <span>NGAnimationCR Academy</span>
             </div>
 
             <div className="login-heading">
-              <span className="login-welcome-label">WELCOME BACK</span>
+              <span className="login-welcome-label">
+                WELCOME BACK
+              </span>
+
               <h2>Sign in to your account</h2>
+
               <p>
-                Enter your details to continue learning.
+                Enter your email or mobile number to continue learning.
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="login-form">
+
+              {/* EMAIL OR MOBILE NUMBER */}
+
               <div className="login-field">
-                <label htmlFor="email">Email address</label>
+                <label htmlFor="identifier">
+                  Email address or mobile number
+                </label>
 
                 <div className="login-input-wrap">
-                  <Mail size={19} />
+                  <UserRound size={19} />
+
                   <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    value={form.email}
+                    id="identifier"
+                    name="identifier"
+                    type="text"
+                    autoComplete="username"
+                    inputMode="text"
+                    value={form.identifier}
                     onChange={handleChange}
-                    placeholder="you@example.com"
+                    placeholder="Email or 10-digit mobile number"
                     required
                   />
                 </div>
               </div>
+
+              {/* PASSWORD */}
 
               <div className="login-field">
                 <div className="login-label-row">
@@ -190,7 +215,9 @@ export default function Login() {
                     type="button"
                     className="login-password-toggle"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                   >
                     {showPassword ? (
                       <EyeOff size={19} />
@@ -201,11 +228,15 @@ export default function Login() {
                 </div>
               </div>
 
+              {/* ERROR MESSAGE */}
+
               {error && (
                 <div className="login-error" role="alert">
                   {error}
                 </div>
               )}
+
+              {/* SUBMIT BUTTON */}
 
               <button
                 type="submit"
@@ -224,6 +255,7 @@ export default function Login() {
                   </>
                 )}
               </button>
+
             </form>
 
             <div className="login-register-text">
@@ -235,6 +267,7 @@ export default function Login() {
               <LockKeyhole size={14} />
               <span>Your account is protected with secure login.</span>
             </div>
+
           </div>
 
           <p className="login-copyright">

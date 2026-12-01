@@ -6,7 +6,8 @@ header("Content-Type: application/json; charset=utf-8");
 
 $allowedOrigins = [
     "http://localhost:5173",
-    "https://aicloudetools.com"
+    "https://aicloudetools.com",
+    "https://www.aicloudetools.com"
 ];
 
 $origin = $_SERVER["HTTP_ORIGIN"] ?? "";
@@ -60,40 +61,73 @@ if (!is_array($data)) {
     ]);
 }
 
-$email = strtolower(trim($data["email"] ?? ""));
+// Accept email or mobile number
+$identifier = trim(
+    $data["identifier"] ??
+    $data["email"] ??
+    ""
+);
+
 $password = $data["password"] ?? "";
 
 if (
-    !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+    $identifier === "" ||
     !is_string($password) ||
     $password === ""
 ) {
     sendResponse(422, [
         "success" => false,
-        "message" => "Valid email and password required."
+        "message" => "Email/mobile number and password required."
     ]);
 }
 
 try {
 
-    $stmt = $pdo->prepare(
-        "SELECT id, name, email, password_hash, role, account_status
-         FROM users
-         WHERE email = ?
-         LIMIT 1"
-    );
+    // Determine whether identifier is an email or mobile number
+    if (filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
 
-    $stmt->execute([$email]);
+        $stmt = $pdo->prepare(
+            "SELECT id, name, email, password_hash, role, account_status
+             FROM users
+             WHERE email = ?
+             LIMIT 1"
+        );
+
+        $stmt->execute([
+            strtolower($identifier)
+        ]);
+
+    } elseif (preg_match("/^[0-9]{10}$/", $identifier)) {
+
+        $stmt = $pdo->prepare(
+            "SELECT id, name, email, password_hash, role, account_status
+             FROM users
+             WHERE phone = ?
+             LIMIT 1"
+        );
+
+        $stmt->execute([
+            $identifier
+        ]);
+
+    } else {
+
+        sendResponse(422, [
+            "success" => false,
+            "message" => "Enter a valid email address or 10-digit mobile number."
+        ]);
+    }
 
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
+    // Verify password
     if (
         !$user ||
         !password_verify($password, $user["password_hash"])
     ) {
         sendResponse(401, [
             "success" => false,
-            "message" => "Invalid email or password."
+            "message" => "Invalid email/mobile number or password."
         ]);
     }
 
@@ -108,6 +142,7 @@ try {
         ]);
     }
 
+    // Secure session
     session_regenerate_id(true);
 
     $_SESSION["user_id"] = (int) $user["id"];
